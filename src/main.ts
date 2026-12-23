@@ -15,10 +15,10 @@ const map = select(el("map"));
 const pins = el("pins");
 const continents: [string, number, number][] = [
   ["NORTH AMERICA", 54, -102],
-  ["SOUTH AMERICA", -10, -56],
+  ["SOUTH AMERICA", -9, -56],
   ["AFRICA", 10, 19],
   ["ASIA", 48, 89],
-  ["EUROPE", 58, 26],
+  ["EUROPE", 56, 32],
   ["AUSTRALIA", -25, 134],
 ];
 const oceans: [string, number, number][] = [
@@ -100,7 +100,7 @@ async function start() {
     ctx.save();
     ctx.translate(left, top);
     ctx.scale(scale, scale);
-    ctx.strokeStyle = "#45849322";
+    ctx.strokeStyle = "#8dcfff21";
     ctx.lineWidth = 0.7 / scale;
     ctx.beginPath();
     const step = t.k < 4 ? 20 : t.k < 16 ? 5 : t.k < 100 ? 1 : 0.1;
@@ -122,10 +122,19 @@ async function start() {
     }
     ctx.stroke();
     ctx.lineWidth = 0.9 / scale;
-    ctx.strokeStyle = "#fffdf0";
-    ctx.fillStyle = "#f8f5e7";
+    // Color high latitudes in geographic coordinates so ice stays fixed when panning.
+    const land = ctx.createLinearGradient(0, 0, 0, 180);
+    land.addColorStop(0, "#f9fcff");
+    land.addColorStop(0.10, "#eaf6ff");
+    land.addColorStop(0.155, "#ffe39a");
+    land.addColorStop(0.48, "#f6c665");
+    land.addColorStop(0.82, "#ffe3a1");
+    land.addColorStop(0.86, "#f1f9ff");
+    land.addColorStop(1, "#d1e9ff");
+    ctx.strokeStyle = "#59482680";
     for (const {
       shape,
+      name,
       bounds: [[a, b], [c, d]],
     } of countries) {
       if (
@@ -135,22 +144,29 @@ async function start() {
         top + b * scale > h
       )
         continue;
+      ctx.fillStyle = name === "Greenland" ? "#eff8ff" : land;
       ctx.fill(shape);
-      ctx.strokeStyle = "#a4b7a5";
       ctx.stroke(shape);
     }
     ctx.restore();
     ctx.textAlign = "center";
-    ctx.fillStyle = "#50675f";
+    ctx.fillStyle = "#392c19";
+    function landLabel(label: string, x: number, y: number) {
+      ctx.strokeStyle = "#ffe5a5";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 3;
+      ctx.strokeText(label, x, y);
+      ctx.fillText(label, x, y);
+    }
     if (t.k < 2) {
       if (w > 850) {
         ctx.font = "500 " + Math.min(14, w / 100) + 'px "DM Sans"';
         ctx.letterSpacing = "2px";
         for (const [label, lat, lng] of continents)
-          ctx.fillText(label, X(lng), Y(lat));
+          landLabel(label, X(lng), Y(lat));
         ctx.letterSpacing = "1px";
         ctx.font = "italic 15px Georgia";
-        ctx.fillStyle = "#548893";
+        ctx.fillStyle = "#94c6ef";
         for (const [label, lat, lng] of oceans)
           ctx.fillText(label, X(lng), Y(lat));
         ctx.letterSpacing = "0px";
@@ -163,7 +179,7 @@ async function start() {
         area,
       } of countries) {
         if (area * scale * scale > (name?.length ?? 1) * 1000)
-          ctx.fillText(name, left + x * scale, top + y * scale);
+          landLabel(name, left + x * scale, top + y * scale);
       }
     }
     const nodes = groups(

@@ -8,8 +8,8 @@ body {
   font:
     500 14px "DM Sans",
     sans-serif;
-  color: #153e47;
-  background: #bbdfe7;
+  color: #f8faff;
+  background: #041329;
 }
 #map,
 canvas,
@@ -21,7 +21,7 @@ canvas,
 #map {
   touch-action: none;
   cursor: grab;
-  background: radial-gradient(ellipse at 48% 30%, #d5edf1, #aed8e2);
+  background: radial-gradient(ellipse at 48% 30%, #104780, #03112b);
 }
 #map:active {
   cursor: grabbing;
@@ -30,9 +30,9 @@ header,
 nav,
 #notice {
   position: absolute;
-  background: #fffdf7;
-  box-shadow: 0 3px 14px #204b5226;
-  border: 1px solid #fff9;
+  background: #07172ff5;
+  box-shadow: 0 3px 14px #00081480;
+  border: 1px solid #91cfff52;
   border-radius: 18px;
 }
 header {
@@ -51,14 +51,15 @@ h1 {
   font:
     600 29px Fraunces,
     serif;
+  color: #ffda87;
   letter-spacing: -1.3px;
   margin: 0;
 }
 #caption {
-  border-left: 1px solid #ced6cf;
+  border-left: 1px solid #395275;
   margin-left: 6px;
   padding: 3px 0 3px 15px;
-  color: #52686c;
+  color: #c0d6f3;
   font-size: 13px;
 }
 nav {
@@ -83,10 +84,10 @@ nav button {
   font-size: 25px;
 }
 nav button + button {
-  border-top: 1px solid #dae2df;
+  border-top: 1px solid #324968;
 }
 nav button:hover {
-  background: #eaf3ef;
+  background: #174679;
 }
 nav svg {
   width: 23px;
@@ -103,8 +104,8 @@ nav svg {
   height: 20px;
   border: 3px solid white;
   border-radius: 50%;
-  background: #e34c29;
-  box-shadow: 0 2px 5px #4a34254a;
+  background: #f52a43;
+  box-shadow: 0 2px 5px #55101966;
   transition: scale 0.15s;
 }
 .cluster .dot {
@@ -112,12 +113,12 @@ nav svg {
   height: 34px;
   display: grid;
   place-items: center;
-  background: #105258;
+  background: #125de4;
   color: white;
   font-weight: 700;
   box-shadow:
-    0 0 0 5px #19636a24,
-    0 3px 6px #1241493d;
+    0 0 0 5px #499bff55,
+    0 3px 6px #03152e80;
 }
 .pin:hover,
 .pin:focus {
@@ -131,7 +132,7 @@ nav svg {
   content: attr(aria-label);
   position: absolute;
   bottom: 43px;
-  background: #102f37;
+  background: #04142b;
   color: white;
   padding: 6px 11px;
   border-radius: 8px;
@@ -143,7 +144,10 @@ footer {
   bottom: 7px;
   right: 12px;
   font-size: 11px;
-  color: #355a65;
+  background: #051732dc;
+  border-radius: 5px;
+  padding: 2px 6px;
+  color: #d9ecff;
   pointer-events: none;
 }
 #notice {
