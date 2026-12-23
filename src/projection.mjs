@@ -1,14 +1,22 @@
-import { geoNaturalEarth1, geoPath } from "d3-geo";
+import { geoDistance, geoInterpolate } from "d3-geo";
 
-// Keep coastlines, labels and places in the same coordinate system at every zoom.
-export const sphere = { type: /** @type {const} */ ("Sphere") };
-const projection = geoNaturalEarth1().precision(0.01).fitWidth(360, sphere);
-export const path = geoPath(projection);
-export const [, [width, height]] = path.bounds(sphere);
+export function visible(center, point) {
+  return geoDistance(center, point) < Math.PI / 2;
+}
 
-/** @param {number} lng @param {number} lat */
-export function project(lng, lat) {
-  const point = projection([lng, lat]);
-  if (!point) throw new RangeError("Could not project location");
-  return point;
+// Great-circle motion avoids the long way round near the international date line.
+export function flight(from, to, start, end) {
+  const arc = geoInterpolate(from, to);
+  const cruise = Math.min(start, end, 1 + 0.65 / Math.max(0.001, arc.distance));
+  const log = (a, b, t) => a * Math.pow(b / a, t);
+  return (progress) => {
+    const ease = (t) => t * t * (3 - 2 * t);
+    if (arc.distance < 1e-8) return { center: to, zoom: log(start, end, ease(progress)) };
+    const center = arc(ease(progress));
+    const zoom =
+      progress < 0.5
+        ? log(start, cruise, ease(progress * 2))
+        : log(cruise, end, ease(progress * 2 - 1));
+    return { center, zoom };
+  };
 }

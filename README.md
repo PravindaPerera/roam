@@ -1,8 +1,8 @@
 # Roam
 
-A zoomable travel atlas with 29 sample locations. Drag to pan, scroll or pinch to zoom, and select a numbered cluster to separate nearby places. Hover over a dot or focus it with the keyboard to see the place name. The globe button restores the world view.
+After a short automatic introduction, explore a satellite globe with 29 sample locations. Drag to rotate, scroll or pinch to zoom, and select a numbered cluster to separate nearby places. Hover over a dot or focus it with the keyboard to see the place name. The globe button restores the world view.
 
-Open the sidebar to browse countries by location count or search by name. Select a country to frame its main landmass and your visits. The chevron expands or collapses its places without moving the map. Select a place to center its marker. On phones, use the Roam button to open the sidebar.
+Open the sidebar to browse countries by location count or search by name. Select a country to frame its main landmass and your visits. The chevron expands or collapses its places without moving the map. Select a place to fly to its marker. Zoom in for country and place names. Enable reduced motion in your device settings for instant navigation. On phones, use the Roam button to open the sidebar.
 
 ![Demo map](preview.png)
 
@@ -47,7 +47,8 @@ If a country code is missing, Roam checks the coordinates against its local boun
 
 - npm test checks marker grouping and coordinate preservation.
 - npm run build type-checks the app and writes the static demo to dist. Only deploy that directory.
-- src/main.ts draws the world on canvas using the Natural Earth 1 projection. The map, grid, labels and markers share a single projection. D3 handles gestures and HTML buttons show places. The bundled geography shows country boundaries, not streets. Deep zoom enlarges the same geometry.
+- src/surface.ts renders the Earth using WebGL 2. The browser falls back to a vector globe if the texture or WebGL is unavailable. The bundled 8192 × 4096 composite softens at high zoom and provides no live or street-level imagery.
+- src/main.ts overlays orthographic borders, labels and markers. src/projection.mjs computes great-circle flights and hides distant markers behind the globe.
 - src/groups.mjs groups points by distance on the screen. The simple algorithm is intended for personal collections. Identical coordinates stay grouped.
 - local.mjs supplies the optional private preview.
 
@@ -64,6 +65,8 @@ Review the staged files before committing. Never stage personal data.
 
 ## Credits
 
-[World Atlas](https://github.com/topojson/world-atlas) supplies Natural Earth country geometry at 1:50m. [D3](https://d3js.org/) and [TopoJSON](https://github.com/topojson/topojson-client) handle geography and interaction. DM Sans and Fraunces are distributed through Fontsource. See licenses/ for third-party notices.
+[NASA Earth Observatory, Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/) supplies the July 2004 composite with topography and bathymetry, resized locally for public/earth.jpg. Credit to Reto Stöckli, NASA Earth Observatory.
+
+[World Atlas](https://github.com/topojson/world-atlas) supplies Natural Earth country geometry at 1:50m and 1:110m. [D3](https://d3js.org/) and [TopoJSON](https://github.com/topojson/topojson-client) handle geography and interaction. DM Sans and Fraunces are distributed through Fontsource. See licenses/ for third-party notices.
 
 Country codes, names and flag assets come from [world-countries](https://github.com/mledoze/countries). See its [database license](https://opendatacommons.org/licenses/odbl/1-0/).

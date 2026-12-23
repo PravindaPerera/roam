@@ -406,3 +406,50 @@ small {
     font-size: 21px;
   }
 }
+#map {
+  background: radial-gradient(
+    ellipse at 48% 46%,
+    #0c2849,
+    #030e21 65%,
+    #010715
+  );
+  user-select: none;
+}
+#map canvas {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#map .dot {
+  border: 2px solid white;
+  box-shadow:
+    0 1px 6px #071127a1,
+    0 0 0 4px #ff456527;
+  width: 16px;
+  height: 16px;
+}
+#map .cluster .dot {
+  background: linear-gradient(155deg, #288dff, #0841b7);
+  width: 33px;
+  height: 33px;
+  box-shadow:
+    0 0 0 5px #409aff50,
+    0 2px 8px #011236cc;
+}
+#map .selected .dot {
+  box-shadow:
+    0 0 0 6px #ff658055,
+    0 0 0 12px #ff658023;
+}
+#map .pin.selected::after {
+  bottom: 34px;
+}
+#pins {
+  touch-action: none;
+}
+#intro img {
+  filter: drop-shadow(0 4px 24px #4d9eff7d);
+}
+#intro span {
+  font-size: clamp(14px, 1.6vw, 18px);
+}

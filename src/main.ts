@@ -1,90 +1,64 @@
-import "./style.css";
-import { geoGraticule } from "d3-geo";
-import { path, project, sphere, width, height } from "./projection.mjs";
-import { zoom, zoomIdentity, zoomTransform, type ZoomTransform } from "d3-zoom";
-import { select } from "d3-selection";
-import { feature } from "topojson-client";
+import {
+  geoOrthographic,
+  geoPath,
+  geoDistance,
+  geoCentroid,
+  geoArea,
+  geoBounds,
+} from "d3-geo";
+import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import atlasURL from "world-atlas/countries-50m.json?url";
+import simpleURL from "world-atlas/countries-110m.json?url";
+import { sidebar, destinations, type Point } from "./sidebar";
 import { groups } from "./groups.mjs";
+import { flight, visible } from "./projection.mjs";
+import { surface } from "./surface";
 
-import { destinations, sidebar, type Point } from "./sidebar";
+type Coord = [number, number];
+type Atlas = Topology<{ countries: GeometryCollection }>;
 const el = (id: string) => document.getElementById(id)!;
-const canvas = document.querySelector("canvas")!;
-const ctx = canvas.getContext("2d")!;
-const map = select(el("map"));
-const pins = el("pins");
-const continents: [string, number, number][] = [
-  ["NORTH AMERICA", 54, -102],
-  ["SOUTH AMERICA", -9, -56],
-  ["AFRICA", 10, 19],
-  ["ASIA", 48, 89],
-  ["EUROPE", 56, 32],
-  ["AUSTRALIA", -25, 134],
-];
-const oceans: [string, number, number][] = [
-  ["Pacific Ocean", 3, -134],
-  ["Atlantic Ocean", 18, -39],
-  ["Indian Ocean", -16, 78],
-  ["Pacific Ocean", 6, 156],
-];
+const canvas = (id: string) => el(id) as HTMLCanvasElement;
+const viewport = el("map"),
+  pins = el("pins"),
+  overlay = canvas("overlay"),
+  earth = canvas("earth");
+const ctx = overlay.getContext("2d")!;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const home: Coord = [39, 20];
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+const limit = (value: number) => clamp(value, 1, 220);
+const coords = (p: Point): Coord => [p.lng, p.lat];
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+async function json(url: string) {
+  const r = await fetch(url, {
+    cache: url.includes("places") ? "no-store" : "default",
+  });
+  if (!r.ok) throw Error("Could not load " + url);
+  return r.json();
+}
 
 async function start() {
-  const [atlas, data] = await Promise.all([
-    fetch(atlasURL).then((r) => r.json()),
-    fetch("./places.json", { cache: "no-store" }).then((r) => r.json()),
+  const [atlas, simple, data, texture] = await Promise.all([
+    json(atlasURL) as Promise<Atlas>,
+    json(simpleURL) as Promise<Atlas>,
+    json("./places.json"),
+    surface(earth).catch((e) => {
+      console.warn(e);
+      return null;
+    }),
+    document.fonts.ready,
   ]);
-  const topology = atlas as Topology<{ countries: GeometryCollection }>;
-  const outline = new Path2D(path(sphere) ?? "");
-  const grid = new Path2D(path(geoGraticule().step([20, 20])()) ?? "");
-  const features = feature(topology, topology.objects.countries).features;
+  const features = feature(atlas, atlas.objects.countries).features;
+  const coarse = feature(simple, simple.objects.countries);
+  const borders = mesh(atlas, atlas.objects.countries);
   const points = destinations(data.places, features);
-  const countries = features.map((f) => ({
-    id: String(f.id),
-    geometry: f.geometry,
-    shape: new Path2D(path(f) ?? ""),
-    center: path.centroid(f),
-    name: (f.properties as { name: string }).name,
-    area: path.area(f),
-    bounds: path.bounds(f),
-  }));
-  const z = zoom<HTMLElement, unknown>()
-    .scaleExtent([1, 1024])
-    .filter(
-      (e) =>
-        !e.target.closest("button") &&
-        (!e.ctrlKey || e.type === "wheel") &&
-        !e.button,
-    )
-    .on("zoom", (e) => draw(e.transform));
-  let w = 0,
-    h = 0,
-    unit = 0,
-    x0 = 0,
-    y0 = 0;
-  let selected: Point | undefined;
-  function center(x: number, y: number, k: number) {
-    const t = zoomIdentity
-      .translate(w / 2, h / 2)
-      .scale(Math.min(1024, Math.max(1, k)))
-      .translate(-x0 - x * unit, -y0 - y * unit);
-    map.call(z.transform, t);
-  }
-  const clearSelection = sidebar(points, (places, id) => {
-    const country = id ? countries.find((c) => c.id === id) : undefined;
-    const first = places[0];
-    selected = id === undefined ? first : undefined;
-    if (selected) {
-      center(first.x, first.y, Math.min(w, h) / (unit * 0.75));
-      return;
-    }
-    // Fit the main landmass plus every visited island, excluding distant unvisited territories.
-    let a = first.x,
-      b = first.y,
-      c = a,
-      d = b;
-    if (country) {
-      const g = country.geometry;
+  const projection = geoOrthographic().clipAngle(90).precision(0.55);
+  const path = geoPath(projection, ctx);
+  const countries = features
+    .map((f) => {
+      const g = f.geometry;
       const parts =
         g.type === "MultiPolygon"
           ? g.coordinates.map((coordinates) => ({
@@ -92,210 +66,298 @@ async function start() {
               coordinates,
             }))
           : [g];
-      const largest = parts.reduce((best, next) =>
-        path.area(next) > path.area(best) ? next : best,
-      );
-      [[a, b], [c, d]] = path.bounds(largest);
-    }
-    for (const p of places) {
-      a = Math.min(a, p.x);
-      b = Math.min(b, p.y);
-      c = Math.max(c, p.x);
-      d = Math.max(d, p.y);
-    }
-    center(
-      (a + c) / 2,
-      (b + d) / 2,
-      (0.78 * Math.min(w / Math.max(0.8, c - a), h / Math.max(0.8, d - b))) /
-        unit,
-    );
+      const body = parts.reduce((a, b) => (geoArea(a) > geoArea(b) ? a : b));
+      return {
+        id: String(f.id),
+        name: (f.properties as { name: string }).name,
+        center: geoCentroid(body),
+        area: geoArea(body),
+        bounds: geoBounds(body),
+      };
+    })
+    .sort((a, b) => b.area - a.area);
+  let center: Coord = home,
+    k = 1,
+    w = 0,
+    h = 0,
+    base = 0,
+    ratio = 1,
+    selected: Point | undefined;
+  let animation = 0,
+    redraw = 0,
+    settle = 0;
+  let satellite = !!texture;
+  function fallback() {
+    satellite = false;
+    earth.hidden = true;
+    document.querySelector("footer")!.textContent =
+      "Natural Earth · Vector globe";
+  }
+  if (!texture) fallback();
+  earth.addEventListener("webglcontextlost", () => {
+    fallback();
+    draw();
   });
-  function reset() {
-    selected = undefined;
-    clearSelection();
-    map.call(z.transform, zoomIdentity);
-  }
-  function resize() {
-    const previous = zoomTransform(el("map"));
-    const [cx, cy] = previous.invert([w / 2, h / 2]);
-    const oldUnit = unit,
-      oldX = x0,
-      oldY = y0;
-    w = el("map").clientWidth;
-    h = el("map").clientHeight;
-    if (!w || !h) return;
-    const pixelRatio = Math.min(devicePixelRatio, 2);
-    canvas.width = w * pixelRatio;
-    canvas.height = h * pixelRatio;
-    canvas.style.width = w + "px";
-    canvas.style.height = h + "px";
-    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    unit = Math.max(0.01, Math.min((w - 24) / width, (h - 40) / height));
-    x0 = (w - unit * width) / 2;
-    y0 = (h - unit * height) / 2;
-    z.extent([
-      [0, 0],
-      [w, h],
-    ]).constrain((t) => {
-      // Leave room to drag at world zoom without losing the entire atlas.
-      const x = Math.min(
-        w * 0.72 - t.k * x0,
-        Math.max(w * 0.28 - t.k * (x0 + width * unit), t.x),
-      );
-      const y = Math.min(
-        h * 0.72 - t.k * y0,
-        Math.max(h * 0.28 - t.k * (y0 + height * unit), t.y),
-      );
-      return zoomIdentity.translate(x, y).scale(t.k);
-    });
-    if (oldUnit)
-      center((cx - oldX) / oldUnit, (cy - oldY) / oldUnit, previous.k);
-    else reset();
-  }
-  function draw(t: ZoomTransform) {
-    const scale = unit * t.k,
-      left = t.applyX(x0),
-      top = t.applyY(y0);
-    const screen = (lng: number, lat: number): [number, number] => {
-      const [x, y] = project(lng, lat);
-      return [left + x * scale, top + y * scale];
-    };
+  function draw(moving = false) {
+    const r = base * k;
+    projection
+      .clipExtent([
+        [0, 0],
+        [w, h],
+      ])
+      .scale(r)
+      .translate([w / 2, h / 2])
+      .rotate([-center[0], -center[1]]);
     ctx.clearRect(0, 0, w, h);
-    ctx.save();
-    ctx.translate(left, top);
-    ctx.scale(scale, scale);
-    const water = ctx.createLinearGradient(0, 0, 0, height);
-    water.addColorStop(0, "#143766");
-    water.addColorStop(0.48, "#0c4076");
-    water.addColorStop(1, "#071e40");
-    ctx.fillStyle = water;
-    ctx.fill(outline);
-    ctx.strokeStyle = "#85bffa55";
-    ctx.lineWidth = 1 / scale;
-    ctx.stroke(outline);
-    ctx.strokeStyle = "#8dcfff26";
-    ctx.lineWidth = 0.7 / scale;
-    ctx.stroke(grid);
-    ctx.lineWidth = 0.9 / scale;
-    // Color high latitudes in geographic coordinates so ice stays fixed when panning.
-    const land = ctx.createLinearGradient(0, 0, 0, height);
-    land.addColorStop(0, "#f9fcff");
-    land.addColorStop(0.1, "#eaf6ff");
-    land.addColorStop(0.155, "#ffe39a");
-    land.addColorStop(0.48, "#f6c665");
-    land.addColorStop(0.82, "#ffe3a1");
-    land.addColorStop(0.86, "#f1f9ff");
-    land.addColorStop(1, "#d1e9ff");
-    ctx.strokeStyle = "#59482680";
-    for (const {
-      shape,
-      name,
-      bounds: [[a, b], [c, d]],
-    } of countries) {
-      if (
-        left + c * scale < 0 ||
-        top + d * scale < 0 ||
-        left + a * scale > w ||
-        top + b * scale > h
-      )
-        continue;
-      ctx.fillStyle = name === "Greenland" ? "#eff8ff" : land;
-      ctx.fill(shape);
-      ctx.stroke(shape);
+    if (satellite) texture!(...center, r * ratio);
+    else {
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, r, 0, 2 * Math.PI);
+      ctx.fillStyle = "#103e73";
+      ctx.fill();
+      ctx.beginPath();
+      path(moving ? coarse : { type: "FeatureCollection", features });
+      ctx.fillStyle = "#8fa88b";
+      ctx.fill();
     }
-    ctx.restore();
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#392c19";
-    function landLabel(label: string, x: number, y: number) {
-      ctx.strokeStyle = "#ffe5a5";
+    // At close zoom blend in coastlines to keep small islands legible.
+    if (!moving || !satellite) {
+      ctx.beginPath();
+      path(moving ? coarse : borders);
+      ctx.lineWidth = k > 2 ? 1.1 : 0.65;
+      ctx.strokeStyle = k > 2 ? "#e6f4ffc9" : "#d9efff60";
+      ctx.stroke();
+    }
+    const shown = points
+      .filter((p) => visible(center, coords(p)))
+      .map((p) => {
+        const [x, y] = projection(coords(p))!;
+        return { p, x, y, name: p.name };
+      })
+      .filter((p) => p.x > -20 && p.x < w + 20 && p.y > -20 && p.y < h + 20);
+    const marked = shown.find((s) => s.p === selected);
+    const nodes = groups(shown.filter((s) => s !== marked));
+    if (marked) nodes.push({ x: marked.x, y: marked.y, names: [marked.name] });
+    const blocks = nodes.map(({ x, y }) => [x - 22, y - 23, x + 22, y + 23]);
+    function label(name: string, x: number, y: number, place = false) {
+      ctx.font = place ? '500 13px "DM Sans"' : '500 12px "DM Sans"';
+      const half = ctx.measureText(name).width / 2 + 6;
+      if (
+        x - half < 2 ||
+        x + half > w - 2 ||
+        y < 14 ||
+        y > h - 14 ||
+        blocks.some(
+          ([a, b, c, d]) =>
+            x + half > a && x - half < c && y + 10 > b && y - 10 < d,
+        )
+      )
+        return;
+      blocks.push([x - half, y - 10, x + half, y + 10]);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
       ctx.lineWidth = 3;
-      ctx.strokeText(label, x, y);
-      ctx.fillText(label, x, y);
+      ctx.strokeStyle = "#07142dcc";
+      ctx.strokeText(name, x, y);
+      ctx.fillStyle = place ? "#fff" : "#d8e9fa";
+      ctx.fillText(name, x, y);
+      return true;
     }
-    if (t.k < 2) {
-      if (w > 850) {
-        ctx.font = "500 " + Math.min(14, w / 100) + 'px "DM Sans"';
-        ctx.letterSpacing = "2px";
-        for (const [label, lat, lng] of continents)
-          landLabel(label, ...screen(lng, lat));
-        ctx.letterSpacing = "1px";
-        ctx.font = "italic 15px Georgia";
-        ctx.fillStyle = "#94c6ef";
-        for (const [label, lat, lng] of oceans)
-          ctx.fillText(label, ...screen(lng, lat));
-        ctx.letterSpacing = "0px";
-      }
-    } else {
-      ctx.font = '500 13px "DM Sans"';
-      for (const {
-        center: [x, y],
-        name,
-        area,
-      } of countries) {
-        if (area * scale * scale > (name?.length ?? 1) * 1000)
-          landLabel(name, left + x * scale, top + y * scale);
-      }
-    }
-    const nodes = groups(
-      points
-        .filter((p) => p !== selected)
-        .map(({ name, x, y }) => ({
-          name,
-          x: left + x * scale,
-          y: top + y * scale,
-        })),
-    );
-    if (selected)
-      nodes.push({
-        x: left + selected.x * scale,
-        y: top + selected.y * scale,
-        names: [selected.name],
-      });
     pins.replaceChildren();
     for (const { x, y, names } of nodes) {
-      if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
+      const cluster = names.length > 1,
+        chosen =
+          marked &&
+          x === marked.x &&
+          y === marked.y &&
+          names[0] === marked.name;
       const b = document.createElement("button"),
-        cluster = names.length > 1;
-      b.className = cluster ? "pin cluster" : "pin";
-      if (selected && nodes.at(-1)?.names === names)
-        b.classList.add("selected");
+        dot = document.createElement("span");
+      b.className =
+        "pin" + (cluster ? " cluster" : "") + (chosen ? " selected" : "");
       b.style.left = x + "px";
       b.style.top = y + "px";
-      const dot = document.createElement("span");
       dot.className = "dot";
       if (cluster) dot.textContent = String(names.length);
       b.append(dot);
       b.setAttribute(
         "aria-label",
-        cluster && t.k < 1024
+        cluster && k < 220
           ? names.length + " places · Zoom in"
           : names.join(", "),
       );
-      if (cluster && t.k < 1024)
+      if (cluster)
         b.onclick = () => {
-          const [a, b] = t.invert([x, y]);
-          map.call(
-            z.transform,
-            zoomIdentity
-              .translate(w / 2, h / 2)
-              .scale(Math.min(1024, t.k * 3))
-              .translate(-a, -b),
-          );
+          const dest = projection.invert!([x, y]);
+          if (dest) go(dest, k * 3);
         };
+      else {
+        const match = shown.find((s) => s.x === x && s.y === y);
+        if (match) b.onclick = () => focus([match.p]);
+        if (!chosen && k > 3) label(names[0], x, y + 35, true);
+      }
       pins.append(b);
     }
+    if (k > 1.4)
+      for (const c of countries) {
+        if (c.area * r * r < 7500 || !visible(center, c.center)) continue;
+        const [x, y] = projection(c.center)!;
+        if (!label(c.name.toUpperCase(), x, y) && c.area * r * r > 30000) {
+          for (const offset of [-26, 26, -52, 52, -78, 78]) {
+            if (label(c.name.toUpperCase(), x, y + offset)) break;
+          }
+        }
+      }
   }
-  map.call(z);
-  el("plus").onclick = () => map.call(z.scaleBy, 1.7);
-  el("minus").onclick = () => map.call(z.scaleBy, 1 / 1.7);
-  el("reset").onclick = reset;
-  new ResizeObserver(resize).observe(el("map"));
-  await document.fonts.load('500 13px "DM Sans"');
+  function stop() {
+    cancelAnimationFrame(animation);
+    cancelAnimationFrame(redraw);
+    redraw = 0;
+    clearTimeout(settle);
+  }
+  function refresh() {
+    if (!redraw)
+      redraw = requestAnimationFrame(() => {
+        redraw = 0;
+        draw(true);
+      });
+    clearTimeout(settle);
+    settle = window.setTimeout(() => draw(), 140);
+  }
+  function go(target: Coord, end: number) {
+    stop();
+    end = limit(end);
+    const distance = geoDistance(center, target),
+      duration = clamp(
+        480 + distance * 500 + Math.abs(Math.log(end / k)) * 140,
+        500,
+        1950,
+      );
+    const frame = flight(center, target, k, end),
+      begin = performance.now();
+    function animate(now: number) {
+      const t = reduced.matches ? 1 : clamp((now - begin) / duration, 0, 1);
+      const state = frame(t);
+      center = t === 1 ? target : state.center;
+      k = t === 1 ? end : state.zoom;
+      draw(t < 1);
+      if (t < 1) animation = requestAnimationFrame(animate);
+    }
+    animation = requestAnimationFrame(animate);
+  }
+  function focus(list: Point[], id?: string) {
+    selected = id === undefined ? list[0] : undefined;
+    if (selected) {
+      go(coords(selected), (Math.min(w, h) / base) * 38);
+      return;
+    }
+    const country = countries.find((c) => c.id === id);
+    const target = country?.center ?? coords(list[0]);
+    const corners: Coord[] = country ? country.bounds : [];
+    const angle = Math.max(
+      0.01,
+      ...[...list.map(coords), ...corners].map((p) => geoDistance(target, p)),
+    );
+    go(target, 0.86 / Math.sin(Math.min(angle, Math.PI / 2)));
+  }
+  const clear = sidebar(points, focus);
+  function resize() {
+    w = viewport.clientWidth;
+    h = viewport.clientHeight;
+    base = Math.min(w, h) * 0.466;
+    ratio = Math.min(devicePixelRatio, 2);
+    for (const node of [overlay, earth, canvas("stars")]) {
+      node.width = Math.round(w * ratio);
+      node.height = Math.round(h * ratio);
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const stars = canvas("stars").getContext("2d")!;
+    stars.scale(ratio, ratio);
+    let seed = 832;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < (w * h) / 1700; i++) {
+      stars.fillStyle = "rgba(188,221,255," + (0.1 + random() * 0.55) + ")";
+      stars.beginPath();
+      stars.arc(
+        w * random(),
+        h * random(),
+        0.25 + random() ** 4 * 1.0,
+        0,
+        2 * Math.PI,
+      );
+      stars.fill();
+    }
+    draw();
+  }
+  const fingers = new Map<number, Coord>();
+  const span = () => {
+    const [a, b] = [...fingers.values()];
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  };
+  viewport.onpointerdown = (e) => {
+    if ((e.target as Element).closest("button") || e.button !== 0) return;
+    stop();
+    viewport.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  };
+  viewport.onpointermove = (e) => {
+    const old = fingers.get(e.pointerId);
+    if (!old) return;
+    const prev = fingers.size === 2 ? span() : 0;
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (prev > 0) k = limit((k * span()) / prev);
+    else {
+      const factor = 180 / Math.PI / (base * k);
+      center = [
+        ((center[0] -
+          ((e.clientX - old[0]) * factor) /
+            Math.max(0.15, Math.cos((center[1] * Math.PI) / 180)) +
+          540) %
+          360) -
+          180,
+        clamp(center[1] + (e.clientY - old[1]) * factor, -89.99, 89.99),
+      ];
+    }
+    refresh();
+  };
+  viewport.onlostpointercapture = (e) => {
+    fingers.delete(e.pointerId);
+    refresh();
+  };
+  viewport.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      cancelAnimationFrame(animation);
+      k = limit(
+        k *
+          Math.exp(
+            -clamp(e.deltaY * (e.deltaMode ? 16 : 1), -240, 240) * 0.0025,
+          ),
+      );
+      refresh();
+    },
+    { passive: false },
+  );
+  el("plus").onclick = () => go(center, k * 1.65);
+  el("minus").onclick = () => go(center, k / 1.65);
+  el("reset").onclick = () => {
+    selected = undefined;
+    clear();
+    go(home, 1);
+  };
   resize();
+  new ResizeObserver(resize).observe(viewport);
+  await sleep(Math.max(0, (reduced.matches ? 0 : 1500) - performance.now()));
+  document.querySelector("main")!.inert = false;
+  el("intro").classList.add("ready");
 }
-start().catch(() => {
+start().catch((error) => {
+  console.error(error);
+  el("intro").remove();
+  document.querySelector("main")!.inert = false;
   el("notice").hidden = false;
   el("notice").textContent =
-    "Could not load the atlas. Check the map and places files, then refresh.";
+    "Could not load the globe. Check the map and places files and refresh.";
 });

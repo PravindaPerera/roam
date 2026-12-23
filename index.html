@@ -5,9 +5,109 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Roam — Travel atlas</title>
     <link rel="icon" href="/roam.svg" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #030b1a;
+        color: white;
+      }
+      #intro {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: radial-gradient(
+          ellipse at 50% 46%,
+          #133864 0,
+          #081c38 35%,
+          #02091a 78%
+        );
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        font:
+          500 16px system-ui,
+          sans-serif;
+        transition: opacity 0.36s;
+        overflow: hidden;
+      }
+      #intro::before,
+      #intro::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: min(81vw, 740px);
+        height: min(35vw, 300px);
+        border: 1px solid #79c4ff24;
+        border-radius: 50%;
+        transform: translate(-50%, -50%) rotate(-24deg);
+        pointer-events: none;
+      }
+      #intro::after {
+        transform: translate(-50%, -50%) rotate(24deg);
+      }
+      #intro > * {
+        z-index: 1;
+      }
+      #intro strong {
+        font:
+          700 clamp(42px, 7vw, 84px)/1.2 system-ui,
+          sans-serif;
+        letter-spacing: 0.22em;
+        padding-left: 0.22em;
+        color: white;
+        margin-top: 10px;
+      }
+      #intro span {
+        letter-spacing: 0.1em;
+        color: #cbdef9;
+      }
+      #intro i {
+        height: 3px;
+        width: 172px;
+        margin-top: 34px;
+        background: #284966;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      #intro i:before {
+        content: "";
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #59bfff, #ffda8a);
+        transform-origin: left;
+        animation: load 1.4s ease both;
+      }
+      @keyframes load {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+      #intro.ready {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #intro {
+          transition: none;
+        }
+        #intro i:before {
+          animation: none;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main aria-label="Travel atlas">
+    <div role="status" id="intro">
+      <img src="/roam.svg" width="74" height="74" alt="" /><strong>ROAM</strong
+      ><span>My Travel Tracker</span><i></i>
+    </div>
+    <main inert aria-label="Travel atlas">
       <aside id="sidebar" aria-label="Travel destinations">
         <header>
           <img src="/roam.svg" width="40" height="40" alt="" />
@@ -42,7 +142,9 @@
       </aside>
       <section id="viewport" aria-label="World map">
         <div id="map">
-          <canvas aria-hidden="true"></canvas>
+          <canvas id="stars" aria-hidden="true"></canvas>
+          <canvas id="earth" aria-hidden="true"></canvas>
+          <canvas id="overlay" aria-hidden="true"></canvas>
           <div id="pins"></div>
         </div>
         <button
@@ -74,7 +176,7 @@
           </button>
         </nav>
         <div id="notice" role="status" hidden></div>
-        <footer>Natural Earth · World Atlas</footer>
+        <footer>NASA Blue Marble · Natural Earth</footer>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

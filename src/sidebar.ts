@@ -1,6 +1,6 @@
 import { geoContains } from "d3-geo";
 import type { Feature, Geometry } from "geojson";
-import { project } from "./projection.mjs";
+
 
 export type Place = {
   name: string;
@@ -8,7 +8,7 @@ export type Place = {
   lng: number;
   country?: string;
 };
-export type Point = Place & { x: number; y: number; country: string };
+export type Point = Place & { country: string };
 declare const __REGIONS__: Record<
   string,
   { name: string; flag: string; id: string }
@@ -35,9 +35,9 @@ export function destinations(places: Place[], features: Feature<Geometry>[]) {
         String(features.find((f) => geoContains(f, [p.lng, p.lat]))?.id),
       );
     const country = code && Object.hasOwn(__REGIONS__, code) ? code : "";
-    const [x, y] = project(p.lng, p.lat);
+
     const key = JSON.stringify([country, clean(p.name), p.lat, p.lng]);
-    if (!unique.has(key)) unique.set(key, { ...p, country, x, y });
+    if (!unique.has(key)) unique.set(key, { ...p, country });
   }
   return [...unique.values()];
 }
