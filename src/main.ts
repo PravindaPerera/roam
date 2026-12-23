@@ -1,14 +1,14 @@
 import "./style.css";
 import { geoGraticule } from "d3-geo";
 import { path, project, sphere, width, height } from "./projection.mjs";
-import { zoom, zoomIdentity, type ZoomTransform } from "d3-zoom";
+import { zoom, zoomIdentity, zoomTransform, type ZoomTransform } from "d3-zoom";
 import { select } from "d3-selection";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import atlasURL from "world-atlas/countries-50m.json?url";
 import { groups } from "./groups.mjs";
 
-type Place = { name: string; lat: number; lng: number };
+import { destinations, sidebar, type Point } from "./sidebar";
 const el = (id: string) => document.getElementById(id)!;
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d")!;
@@ -34,28 +34,20 @@ async function start() {
     fetch(atlasURL).then((r) => r.json()),
     fetch("./places.json", { cache: "no-store" }).then((r) => r.json()),
   ]);
-  const places: Place[] = data.places;
-  el("caption").textContent =
-    places.length +
-    " " +
-    (data.mode === "local" ? "personal" : "sample") +
-    " places";
   const topology = atlas as Topology<{ countries: GeometryCollection }>;
   const outline = new Path2D(path(sphere) ?? "");
   const grid = new Path2D(path(geoGraticule().step([20, 20])()) ?? "");
-  const points = places.map(({ name, lng, lat }) => {
-    const [x, y] = project(lng, lat);
-    return { name, x, y };
-  });
-  const countries = feature(topology, topology.objects.countries).features.map(
-    (f) => ({
-      shape: new Path2D(path(f) ?? ""),
-      center: path.centroid(f),
-      name: (f.properties as { name: string }).name,
-      area: path.area(f),
-      bounds: path.bounds(f),
-    }),
-  );
+  const features = feature(topology, topology.objects.countries).features;
+  const points = destinations(data.places, features);
+  const countries = features.map((f) => ({
+    id: String(f.id),
+    geometry: f.geometry,
+    shape: new Path2D(path(f) ?? ""),
+    center: path.centroid(f),
+    name: (f.properties as { name: string }).name,
+    area: path.area(f),
+    bounds: path.bounds(f),
+  }));
   const z = zoom<HTMLElement, unknown>()
     .scaleExtent([1, 1024])
     .filter(
@@ -70,26 +62,95 @@ async function start() {
     unit = 0,
     x0 = 0,
     y0 = 0;
+  let selected: Point | undefined;
+  function center(x: number, y: number, k: number) {
+    const t = zoomIdentity
+      .translate(w / 2, h / 2)
+      .scale(Math.min(1024, Math.max(1, k)))
+      .translate(-x0 - x * unit, -y0 - y * unit);
+    map.call(z.transform, t);
+  }
+  const clearSelection = sidebar(points, (places, id) => {
+    const country = id ? countries.find((c) => c.id === id) : undefined;
+    const first = places[0];
+    selected = id === undefined ? first : undefined;
+    if (selected) {
+      center(first.x, first.y, Math.min(w, h) / (unit * 0.75));
+      return;
+    }
+    // Fit the main landmass plus every visited island, excluding distant unvisited territories.
+    let a = first.x,
+      b = first.y,
+      c = a,
+      d = b;
+    if (country) {
+      const g = country.geometry;
+      const parts =
+        g.type === "MultiPolygon"
+          ? g.coordinates.map((coordinates) => ({
+              type: "Polygon" as const,
+              coordinates,
+            }))
+          : [g];
+      const largest = parts.reduce((best, next) =>
+        path.area(next) > path.area(best) ? next : best,
+      );
+      [[a, b], [c, d]] = path.bounds(largest);
+    }
+    for (const p of places) {
+      a = Math.min(a, p.x);
+      b = Math.min(b, p.y);
+      c = Math.max(c, p.x);
+      d = Math.max(d, p.y);
+    }
+    center(
+      (a + c) / 2,
+      (b + d) / 2,
+      (0.78 * Math.min(w / Math.max(0.8, c - a), h / Math.max(0.8, d - b))) /
+        unit,
+    );
+  });
   function reset() {
-    w = innerWidth;
-    h = innerHeight;
+    selected = undefined;
+    clearSelection();
+    map.call(z.transform, zoomIdentity);
+  }
+  function resize() {
+    const previous = zoomTransform(el("map"));
+    const [cx, cy] = previous.invert([w / 2, h / 2]);
+    const oldUnit = unit,
+      oldX = x0,
+      oldY = y0;
+    w = el("map").clientWidth;
+    h = el("map").clientHeight;
+    if (!w || !h) return;
     const pixelRatio = Math.min(devicePixelRatio, 2);
     canvas.width = w * pixelRatio;
     canvas.height = h * pixelRatio;
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    unit = Math.min((w - 24) / width, (h - 40) / height);
+    unit = Math.max(0.01, Math.min((w - 24) / width, (h - 40) / height));
     x0 = (w - unit * width) / 2;
     y0 = (h - unit * height) / 2;
     z.extent([
       [0, 0],
       [w, h],
-    ]).translateExtent([
-      [Math.min(0, x0), Math.min(0, y0)],
-      [Math.max(w, x0 + width * unit), Math.max(h, y0 + height * unit)],
-    ]);
-    map.call(z.transform, zoomIdentity);
+    ]).constrain((t) => {
+      // Leave room to drag at world zoom without losing the entire atlas.
+      const x = Math.min(
+        w * 0.72 - t.k * x0,
+        Math.max(w * 0.28 - t.k * (x0 + width * unit), t.x),
+      );
+      const y = Math.min(
+        h * 0.72 - t.k * y0,
+        Math.max(h * 0.28 - t.k * (y0 + height * unit), t.y),
+      );
+      return zoomIdentity.translate(x, y).scale(t.k);
+    });
+    if (oldUnit)
+      center((cx - oldX) / oldUnit, (cy - oldY) / oldUnit, previous.k);
+    else reset();
   }
   function draw(t: ZoomTransform) {
     const scale = unit * t.k,
@@ -177,18 +238,28 @@ async function start() {
       }
     }
     const nodes = groups(
-      points.map(({ name, x, y }) => ({
-        name,
-        x: left + x * scale,
-        y: top + y * scale,
-      })),
+      points
+        .filter((p) => p !== selected)
+        .map(({ name, x, y }) => ({
+          name,
+          x: left + x * scale,
+          y: top + y * scale,
+        })),
     );
+    if (selected)
+      nodes.push({
+        x: left + selected.x * scale,
+        y: top + selected.y * scale,
+        names: [selected.name],
+      });
     pins.replaceChildren();
     for (const { x, y, names } of nodes) {
       if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
       const b = document.createElement("button"),
         cluster = names.length > 1;
       b.className = cluster ? "pin cluster" : "pin";
+      if (selected && nodes.at(-1)?.names === names)
+        b.classList.add("selected");
       b.style.left = x + "px";
       b.style.top = y + "px";
       const dot = document.createElement("span");
@@ -219,9 +290,9 @@ async function start() {
   el("plus").onclick = () => map.call(z.scaleBy, 1.7);
   el("minus").onclick = () => map.call(z.scaleBy, 1 / 1.7);
   el("reset").onclick = reset;
-  window.addEventListener("resize", reset);
+  new ResizeObserver(resize).observe(el("map"));
   await document.fonts.load('500 13px "DM Sans"');
-  reset();
+  resize();
 }
 start().catch(() => {
   el("notice").hidden = false;

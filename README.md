@@ -2,6 +2,8 @@
 
 A zoomable travel atlas with 29 sample locations. Drag to pan, scroll or pinch to zoom, and select a numbered cluster to separate nearby places. Hover over a dot or focus it with the keyboard to see the place name. The globe button restores the world view.
 
+Open the sidebar to browse countries by location count or search by name. Select a country to frame its main landmass and your visits. The chevron expands or collapses its places without moving the map. Select a place to center its marker. On phones, use the Roam button to open the sidebar.
+
 ![Demo map](preview.png)
 
 ## Run the demo
@@ -18,13 +20,13 @@ Open the local URL printed by Vite. The demo reads public/places.json. Only put 
 ## Use private places on your computer
 
 1. Create a folder outside your repository, for example ~/RoamPrivate. Keep your photos in a photos subfolder there. This first release displays names and coordinates only.
-2. Save a places.json file in that folder. Use decimal degrees with negative values for south and west.
+2. Save a places.json file in that folder. Use an optional two-letter ISO country code and decimal degrees with negative values for south and west.
 
 ```json
 {
   "places": [
-    { "name": "Kandy", "lat": 7.29, "lng": 80.634 },
-    { "name": "Galle", "lat": 6.032, "lng": 80.217 }
+    { "name": "Kandy", "country": "LK", "lat": 7.29, "lng": 80.634 },
+    { "name": "Galle", "country": "LK", "lat": 6.032, "lng": 80.217 }
   ]
 }
 ```
@@ -37,7 +39,9 @@ ROAM_DATA_DIR="$HOME/RoamPrivate" npm run local
 
 Alternatively, copy .env.example to .env.local, set ROAM_DATA_DIR to the full absolute path and run npm run local. Restart after changing the data. Open http://127.0.0.1:4174 and check for “personal places” in the header.
 
-The local command builds the public demo first. A loopback-only preview server then substitutes just the name and coordinates in memory for the places.json response. The server never copies your personal file into dist or exposes the photo directory. The local server has no login. Other users or processes on your computer could access it while running. Use a trusted computer, avoid forwarding the port and stop it with Control+C. Keep private data out of public, src, screenshots and Git history. Never use a public client variable for a personal path.
+The local command builds the public demo first. A loopback-only preview server then substitutes only the name, optional country code and coordinates in memory for the places.json response. The server never copies your personal file into dist or exposes the photo directory. The local server has no login. Other users or processes on your computer could access it while running. Use a trusted computer, avoid forwarding the port and stop it with Control+C. Keep private data out of public, src, screenshots and Git history. Never use a public client variable for a personal path.
+
+If a country code is missing, Roam checks the coordinates against its local boundaries. Coastal or unrecognized locations may appear under Unassigned. Provide a country code to correct this. Repeated entries with the same country, normalized name and exact coordinates count once.
 
 ## Development
 
@@ -61,3 +65,5 @@ Review the staged files before committing. Never stage personal data.
 ## Credits
 
 [World Atlas](https://github.com/topojson/world-atlas) supplies Natural Earth country geometry at 1:50m. [D3](https://d3js.org/) and [TopoJSON](https://github.com/topojson/topojson-client) handle geography and interaction. DM Sans and Fraunces are distributed through Fontsource. See licenses/ for third-party notices.
+
+Country codes, names and flag assets come from [world-countries](https://github.com/mledoze/countries). See its [database license](https://opendatacommons.org/licenses/odbl/1-0/).

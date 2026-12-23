@@ -13,7 +13,7 @@ if (file.startsWith(root + sep))
   throw Error("Keep your personal places.json outside the repository.");
 const { places } = JSON.parse(await readFile(file, "utf8"));
 if (!Array.isArray(places)) throw Error("Expected a places array.");
-const safe = places.map(({ name, lat, lng }, i) => {
+const safe = places.map(({ name, lat, lng, country }, i) => {
   if (
     typeof name !== "string" ||
     !name.trim() ||
@@ -23,7 +23,12 @@ const safe = places.map(({ name, lat, lng }, i) => {
     Math.abs(lng) > 180
   )
     throw Error("Invalid place at index " + i);
-  return { name, lat, lng };
+  if (
+    country !== undefined &&
+    (typeof country !== "string" || !/^[a-z]{2}$/i.test(country))
+  )
+    throw Error("Use a two-letter country code at index " + i);
+  return { name, lat, lng, country: country?.toUpperCase() };
 });
 const host = "127.0.0.1",
   port = 4174;
