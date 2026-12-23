@@ -1,8 +1,8 @@
 # Roam
 
-After a short automatic introduction, explore a satellite globe with 29 sample locations. Drag to rotate, scroll or pinch to zoom, and select a numbered cluster to separate nearby places. Hover over a dot or focus it with the keyboard to see the place name. The globe button restores the world view.
+After a short automatic introduction, explore a satellite globe with 29 sample locations. Drag to rotate, scroll or pinch to zoom, and select a numbered cluster to separate nearby places. Hover over a red pin or focus it with the keyboard to see the place name. The globe button restores the world view.
 
-Open the sidebar to browse countries by location count or search by name. Select a country to frame its main landmass and your visits. The chevron expands or collapses its places without moving the map. Select a place to fly to its marker. Zoom in for country and place names. Enable reduced motion in your device settings for instant navigation. On phones, use the Roam button to open the sidebar.
+Open the sidebar to browse countries by location count or search by name. Select a country to frame its main landmass and your visits. The chevron expands or collapses its places without moving the map. Select a place to fly to its marker. The globe shows the surrounding region and zooms closer for nearby pins. Zoom in for country and place names. Enable reduced motion in your device settings for instant navigation. On phones, use the Roam button to open the sidebar.
 
 ![Demo map](preview.png)
 

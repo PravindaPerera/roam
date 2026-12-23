@@ -65,50 +65,85 @@ nav svg {
   width: 23px;
 }
 .pin {
+  --size: 24px;
   position: absolute;
-  transform: translate(-50%, -50%);
-  width: 36px;
-  height: 36px;
+  transform: translate(-50%, -100%);
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
 }
+.pin.cluster { --size: 32px; }
+.pin.selected { --size: 30px; }
+.pin::before {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  width: 18px;
+  height: 7px;
+  background: #020d21a8;
+  border-radius: 50%;
+  filter: blur(1px);
+}
+.pin.selected::before {
+  width: 24px;
+  height: 10px;
+  bottom: -5px;
+  background: #ee214b80;
+  border: 1px solid white;
+  box-shadow: 0 0 0 5px #ff375446;
+  filter: none;
+}
+/* Anchor the rotated corner of the pin at the geographic coordinate. */
 .dot {
-  width: 20px;
-  height: 20px;
-  border: 3px solid white;
-  border-radius: 50%;
-  background: #f52a43;
-  box-shadow: 0 2px 5px #55101966;
-  transition: scale 0.15s;
-}
-.cluster .dot {
-  width: 34px;
-  height: 34px;
+  position: absolute;
+  bottom: calc(var(--size) * .2071);
+  width: var(--size);
+  height: var(--size);
   display: grid;
   place-items: center;
-  background: #125de4;
-  color: white;
+  isolation: isolate;
+  transform-origin: 50% 120.71%;
+  transition: scale .15s;
+}
+.dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  rotate: 45deg;
+  border-radius: 50% 50% 3px 50%;
+  border: 1.5px solid #fff5f2;
+  background: radial-gradient(circle at 25% 47%, #ffc4bb, #ff5561 22%, #f51b47 51%, #a5052c 84%);
+  box-shadow: inset 1px 1px 2px #ffffff70, inset -2px -2px 3px #47002150, 3px 3px 6px #03152e80;
+}
+.pin:not(.cluster) .dot::after {
+  content: "";
+  width: 38%;
+  height: 38%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 1px 1px 2px #a64158aa, 0 1px 1px #99001b;
+}
+.cluster .dot {
   font-weight: 700;
-  box-shadow:
-    0 0 0 5px #499bff55,
-    0 3px 6px #03152e80;
+  text-shadow: 0 1px 3px #002e81;
 }
-.pin:hover,
-.pin:focus {
-  z-index: 2;
+.cluster .dot::before {
+  background: radial-gradient(circle at 17% 49%, #96e5ff, #278fff 25%, #0854db 57%, #042781 88%);
+  border-color: #e8f8ff;
 }
-.pin:hover .dot,
-.pin:focus .dot {
-  scale: 1.14;
-}
-.pin:is(:hover, :focus)::after {
+.pin:hover, .pin:focus { z-index: 2; }
+.pin:is(:hover, :focus) .dot { scale: 1.1; }
+.pin:is(:hover, :focus, .selected)::after {
   content: attr(aria-label);
   position: absolute;
-  bottom: 43px;
+  bottom: calc(var(--size) * 1.33 + 7px);
   background: #04142b;
   color: white;
   padding: 6px 11px;
   border-radius: 8px;
   white-space: nowrap;
+  box-shadow: 0 2px 9px #0003;
   pointer-events: none;
 }
 footer {
@@ -365,22 +400,6 @@ small {
 .pin.selected {
   z-index: 1;
 }
-.pin.selected .dot {
-  box-shadow:
-    0 0 0 7px #ff375444,
-    0 2px 6px #1204206b;
-}
-.pin.selected::after {
-  content: attr(aria-label);
-  position: absolute;
-  bottom: 39px;
-  white-space: nowrap;
-  padding: 7px 12px;
-  background: #071a34;
-  color: white;
-  border-radius: 9px;
-  box-shadow: 0 2px 9px #0003;
-}
 @media (max-width: 720px) {
   aside {
     position: absolute;
@@ -419,30 +438,6 @@ small {
   width: 100%;
   height: 100%;
   pointer-events: none;
-}
-#map .dot {
-  border: 2px solid white;
-  box-shadow:
-    0 1px 6px #071127a1,
-    0 0 0 4px #ff456527;
-  width: 16px;
-  height: 16px;
-}
-#map .cluster .dot {
-  background: linear-gradient(155deg, #288dff, #0841b7);
-  width: 33px;
-  height: 33px;
-  box-shadow:
-    0 0 0 5px #409aff50,
-    0 2px 8px #011236cc;
-}
-#map .selected .dot {
-  box-shadow:
-    0 0 0 6px #ff658055,
-    0 0 0 12px #ff658023;
-}
-#map .pin.selected::after {
-  bottom: 34px;
 }
 #pins {
   touch-action: none;

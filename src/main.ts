@@ -138,7 +138,7 @@ async function start() {
     const marked = shown.find((s) => s.p === selected);
     const nodes = groups(shown.filter((s) => s !== marked));
     if (marked) nodes.push({ x: marked.x, y: marked.y, names: [marked.name] });
-    const blocks = nodes.map(({ x, y }) => [x - 22, y - 23, x + 22, y + 23]);
+    const blocks = nodes.map(({ x, y }) => [x - 22, y - 40, x + 22, y + 6]);
     function label(name: string, x: number, y: number, place = false) {
       ctx.font = place ? '500 13px "DM Sans"' : '500 12px "DM Sans"';
       const half = ctx.measureText(name).width / 2 + 6;
@@ -195,7 +195,7 @@ async function start() {
       else {
         const match = shown.find((s) => s.x === x && s.y === y);
         if (match) b.onclick = () => focus([match.p]);
-        if (!chosen && k > 3) label(names[0], x, y + 35, true);
+        if (!chosen && k > 3) label(names[0], x, y + 21, true);
       }
       pins.append(b);
     }
@@ -249,7 +249,16 @@ async function start() {
   function focus(list: Point[], id?: string) {
     selected = id === undefined ? list[0] : undefined;
     if (selected) {
-      go(coords(selected), (Math.min(w, h) / base) * 38);
+      // Keep regional context unless nearby pins need room to separate.
+      const destination = coords(selected);
+      let zoom = 14;
+      for (const other of points) {
+        const angle = geoDistance(destination, coords(other));
+        if (angle > 0 && angle < Math.PI / 2) {
+          zoom = Math.max(zoom, 54 / (base * Math.sin(angle)));
+        }
+      }
+      go(destination, Math.min(zoom, 32));
       return;
     }
     const country = countries.find((c) => c.id === id);
