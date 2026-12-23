@@ -1,5 +1,6 @@
 import "./style.css";
-import { geoEquirectangular, geoPath } from "d3-geo";
+import { geoGraticule } from "d3-geo";
+import { path, project, sphere, width, height } from "./projection.mjs";
 import { zoom, zoomIdentity, type ZoomTransform } from "d3-zoom";
 import { select } from "d3-selection";
 import { feature } from "topojson-client";
@@ -40,12 +41,12 @@ async function start() {
     (data.mode === "local" ? "personal" : "sample") +
     " places";
   const topology = atlas as Topology<{ countries: GeometryCollection }>;
-  const path = geoPath(
-    geoEquirectangular()
-      .scale(180 / Math.PI)
-      .precision(0.01)
-      .translate([180, 90]),
-  );
+  const outline = new Path2D(path(sphere) ?? "");
+  const grid = new Path2D(path(geoGraticule().step([20, 20])()) ?? "");
+  const points = places.map(({ name, lng, lat }) => {
+    const [x, y] = project(lng, lat);
+    return { name, x, y };
+  });
   const countries = feature(topology, topology.objects.countries).features.map(
     (f) => ({
       shape: new Path2D(path(f) ?? ""),
@@ -78,15 +79,15 @@ async function start() {
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    unit = Math.min(w / 365, h / 152);
-    x0 = w / 2 - unit * 180;
-    y0 = h / 2 - unit * 78;
+    unit = Math.min((w - 24) / width, (h - 40) / height);
+    x0 = (w - unit * width) / 2;
+    y0 = (h - unit * height) / 2;
     z.extent([
       [0, 0],
       [w, h],
     ]).translateExtent([
       [Math.min(0, x0), Math.min(0, y0)],
-      [Math.max(w, x0 + 360 * unit), Math.max(h, y0 + 180 * unit)],
+      [Math.max(w, x0 + width * unit), Math.max(h, y0 + height * unit)],
     ]);
     map.call(z.transform, zoomIdentity);
   }
@@ -94,38 +95,31 @@ async function start() {
     const scale = unit * t.k,
       left = t.applyX(x0),
       top = t.applyY(y0);
-    const X = (lng: number) => left + (lng + 180) * scale,
-      Y = (lat: number) => top + (90 - lat) * scale;
+    const screen = (lng: number, lat: number): [number, number] => {
+      const [x, y] = project(lng, lat);
+      return [left + x * scale, top + y * scale];
+    };
     ctx.clearRect(0, 0, w, h);
     ctx.save();
     ctx.translate(left, top);
     ctx.scale(scale, scale);
-    ctx.strokeStyle = "#8dcfff21";
+    const water = ctx.createLinearGradient(0, 0, 0, height);
+    water.addColorStop(0, "#143766");
+    water.addColorStop(0.48, "#0c4076");
+    water.addColorStop(1, "#071e40");
+    ctx.fillStyle = water;
+    ctx.fill(outline);
+    ctx.strokeStyle = "#85bffa55";
+    ctx.lineWidth = 1 / scale;
+    ctx.stroke(outline);
+    ctx.strokeStyle = "#8dcfff26";
     ctx.lineWidth = 0.7 / scale;
-    ctx.beginPath();
-    const step = t.k < 4 ? 20 : t.k < 16 ? 5 : t.k < 100 ? 1 : 0.1;
-    for (
-      let i = Math.max(0, Math.floor(-left / scale / step) * step);
-      i <= Math.min(360, (w - left) / scale);
-      i += step
-    ) {
-      ctx.moveTo(i, 0);
-      ctx.lineTo(i, 180);
-    }
-    for (
-      let i = Math.max(0, Math.floor(-top / scale / step) * step);
-      i <= Math.min(180, (h - top) / scale);
-      i += step
-    ) {
-      ctx.moveTo(0, i);
-      ctx.lineTo(360, i);
-    }
-    ctx.stroke();
+    ctx.stroke(grid);
     ctx.lineWidth = 0.9 / scale;
     // Color high latitudes in geographic coordinates so ice stays fixed when panning.
-    const land = ctx.createLinearGradient(0, 0, 0, 180);
+    const land = ctx.createLinearGradient(0, 0, 0, height);
     land.addColorStop(0, "#f9fcff");
-    land.addColorStop(0.10, "#eaf6ff");
+    land.addColorStop(0.1, "#eaf6ff");
     land.addColorStop(0.155, "#ffe39a");
     land.addColorStop(0.48, "#f6c665");
     land.addColorStop(0.82, "#ffe3a1");
@@ -163,12 +157,12 @@ async function start() {
         ctx.font = "500 " + Math.min(14, w / 100) + 'px "DM Sans"';
         ctx.letterSpacing = "2px";
         for (const [label, lat, lng] of continents)
-          landLabel(label, X(lng), Y(lat));
+          landLabel(label, ...screen(lng, lat));
         ctx.letterSpacing = "1px";
         ctx.font = "italic 15px Georgia";
         ctx.fillStyle = "#94c6ef";
         for (const [label, lat, lng] of oceans)
-          ctx.fillText(label, X(lng), Y(lat));
+          ctx.fillText(label, ...screen(lng, lat));
         ctx.letterSpacing = "0px";
       }
     } else {
@@ -183,7 +177,11 @@ async function start() {
       }
     }
     const nodes = groups(
-      places.map((p) => ({ name: p.name, x: X(p.lng), y: Y(p.lat) })),
+      points.map(({ name, x, y }) => ({
+        name,
+        x: left + x * scale,
+        y: top + y * scale,
+      })),
     );
     pins.replaceChildren();
     for (const { x, y, names } of nodes) {

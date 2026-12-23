@@ -43,7 +43,7 @@ The local command builds the public demo first. A loopback-only preview server t
 
 - npm test checks marker grouping and coordinate preservation.
 - npm run build type-checks the app and writes the static demo to dist. Only deploy that directory.
-- src/main.ts draws an equirectangular map on canvas. D3 handles gestures and HTML buttons show places. The bundled geography shows country boundaries, not streets. Deep zoom enlarges the same geometry.
+- src/main.ts draws the world on canvas using the Natural Earth 1 projection. The map, grid, labels and markers share a single projection. D3 handles gestures and HTML buttons show places. The bundled geography shows country boundaries, not streets. Deep zoom enlarges the same geometry.
 - src/groups.mjs groups points by distance on the screen. The simple algorithm is intended for personal collections. Identical coordinates stay grouped.
 - local.mjs supplies the optional private preview.
 

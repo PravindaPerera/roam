@@ -21,7 +21,7 @@ canvas,
 #map {
   touch-action: none;
   cursor: grab;
-  background: radial-gradient(ellipse at 48% 30%, #104780, #03112b);
+  background: radial-gradient(ellipse at 48% 30%, #0b254a, #020919);
 }
 #map:active {
   cursor: grabbing;
