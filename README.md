@@ -1,0 +1,63 @@
+# Roam
+
+A zoomable travel atlas with 29 sample locations. Drag to pan, scroll or pinch to zoom, and select a numbered cluster to separate nearby places. Hover over a dot or focus it with the keyboard to see the place name. The globe button restores the world view.
+
+![Demo map](preview.png)
+
+## Run the demo
+
+Use Node.js 24 LTS and npm. In this directory run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The demo reads public/places.json. Only put fictional or public examples there. Fonts, country geometry and places ship with the application. No map keys or third-party tile requests are required.
+
+## Use private places on your computer
+
+1. Create a folder outside your repository, for example ~/RoamPrivate. Keep your photos in a photos subfolder there. This first release displays names and coordinates only.
+2. Save a places.json file in that folder. Use decimal degrees with negative values for south and west.
+
+```json
+{
+  "places": [
+    { "name": "Kandy", "lat": 7.29, "lng": 80.634 },
+    { "name": "Galle", "lat": 6.032, "lng": 80.217 }
+  ]
+}
+```
+
+3. From the project folder on macOS or Linux, run
+
+```sh
+ROAM_DATA_DIR="$HOME/RoamPrivate" npm run local
+```
+
+Alternatively, copy .env.example to .env.local, set ROAM_DATA_DIR to the full absolute path and run npm run local. Restart after changing the data. Open http://127.0.0.1:4174 and check for “personal places” in the header.
+
+The local command builds the public demo first. A loopback-only preview server then substitutes just the name and coordinates in memory for the places.json response. The server never copies your personal file into dist or exposes the photo directory. The local server has no login. Other users or processes on your computer could access it while running. Use a trusted computer, avoid forwarding the port and stop it with Control+C. Keep private data out of public, src, screenshots and Git history. Never use a public client variable for a personal path.
+
+## Development
+
+- npm test checks marker grouping and coordinate preservation.
+- npm run build type-checks the app and writes the static demo to dist. Only deploy that directory.
+- src/main.ts draws an equirectangular map on canvas. D3 handles gestures and HTML buttons show places. The bundled geography shows country boundaries, not streets. Deep zoom enlarges the same geometry.
+- src/groups.mjs groups points by distance on the screen. The simple algorithm is intended for personal collections. Identical coordinates stay grouped.
+- local.mjs supplies the optional private preview.
+
+## First Git commit after extracting the ZIP
+
+```sh
+git init -b main
+git add .
+git status --short
+git commit -m "Build travel atlas with clustered sample places and local data mode"
+```
+
+Review the staged files before committing. Never stage personal data.
+
+## Credits
+
+[World Atlas](https://github.com/topojson/world-atlas) supplies Natural Earth country geometry at 1:50m. [D3](https://d3js.org/) and [TopoJSON](https://github.com/topojson/topojson-client) handle geography and interaction. DM Sans and Fraunces are distributed through Fontsource. See licenses/ for third-party notices.
