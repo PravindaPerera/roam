@@ -11,7 +11,88 @@
           "coordinates": {
             "lat": 30.267,
             "lng": -97.743
-          }
+          },
+          "region": "Texas",
+          "description": "A city of limestone trails, live music and long evenings on the Colorado River.",
+          "visits": [
+            {
+              "id": "us-austin-2025-01",
+              "title": "Exploring Austin",
+              "startDate": "2025-05-12",
+              "endDate": "2025-05-15",
+              "memories": [
+                {
+                  "id": "us-austin-2025-01-m1",
+                  "title": "Austin skyline",
+                  "date": "2025-05-12",
+                  "story": "We watched the last light catch the buildings from the opposite bank.",
+                  "images": [
+                    {
+                      "src": "us/austin/2025-01/01.webp",
+                      "caption": "Austin skyline"
+                    }
+                  ]
+                },
+                {
+                  "id": "us-austin-2025-01-m2",
+                  "title": "The Driskill",
+                  "date": "2025-05-13",
+                  "story": "We stepped inside for a break from the heat and stayed to explore the lobby.",
+                  "images": [
+                    {
+                      "src": "us/austin/2025-01/02.webp",
+                      "caption": "The Driskill"
+                    }
+                  ]
+                },
+                {
+                  "id": "us-austin-2025-01-m3",
+                  "title": "Colorado River",
+                  "date": "2025-05-14",
+                  "story": "We took the long route back along the river.",
+                  "images": [
+                    {
+                      "src": "us/austin/2025-01/03.webp",
+                      "caption": "Colorado River"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "us-austin-2023-01",
+              "title": "First impressions",
+              "startDate": "2023-05-12",
+              "endDate": "2023-05-15",
+              "memories": [
+                {
+                  "id": "us-austin-2023-01-m4",
+                  "title": "Laguna Gloria",
+                  "date": "2023-05-12",
+                  "story": "A quiet afternoon among the sculptures.",
+                  "images": [
+                    {
+                      "src": "us/austin/2023-01/04.webp",
+                      "caption": "Laguna Gloria"
+                    }
+                  ]
+                },
+                {
+                  "id": "us-austin-2023-01-m5",
+                  "title": "Mount Bonnell",
+                  "date": "2023-05-13",
+                  "story": "We counted the steps on the way up and lost track halfway.",
+                  "images": [
+                    {
+                      "src": "us/austin/2023-01/05.webp",
+                      "caption": "Mount Bonnell"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "coverImage": "us/austin/2025-01/01.webp"
         },
         {
           "id": "us-new-york",
@@ -19,7 +100,44 @@
           "coordinates": {
             "lat": 40.713,
             "lng": -74.006
-          }
+          },
+          "region": "New York",
+          "description": "A skyline best explored from the rooftops and the streets below.",
+          "visits": [
+            {
+              "id": "us-new-york-2025-01",
+              "title": "Exploring New York",
+              "startDate": "2025-05-12",
+              "endDate": "2025-05-15",
+              "memories": [
+                {
+                  "id": "us-new-york-2025-01-m1",
+                  "title": "Midtown Manhattan",
+                  "date": "2025-05-12",
+                  "story": "From up here, we could finally trace the grid of streets we had walked all day.",
+                  "images": [
+                    {
+                      "src": "us/new-york/2025-01/01.webp",
+                      "caption": "Midtown Manhattan"
+                    }
+                  ]
+                },
+                {
+                  "id": "us-new-york-2025-01-m2",
+                  "title": "United Nations",
+                  "date": "2025-05-13",
+                  "story": "Our walk east ended with a look inside the General Assembly Hall.",
+                  "images": [
+                    {
+                      "src": "us/new-york/2025-01/02.webp",
+                      "caption": "United Nations"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "coverImage": "us/new-york/2025-01/01.webp"
         },
         {
           "id": "us-san-francisco",
@@ -157,7 +275,56 @@
           "coordinates": {
             "lat": 41.9,
             "lng": 12.49
-          }
+          },
+          "region": "Lazio",
+          "description": "Ancient arches, lively piazzas and fountains around almost every corner.",
+          "visits": [
+            {
+              "id": "it-rome-2025-01",
+              "title": "Exploring Rome",
+              "startDate": "2025-05-12",
+              "endDate": "2025-05-15",
+              "memories": [
+                {
+                  "id": "it-rome-2025-01-m1",
+                  "title": "Colosseum",
+                  "date": "2025-05-12",
+                  "story": "We came out of the station and found the arches right in front of us.",
+                  "images": [
+                    {
+                      "src": "it/rome/2025-01/01.webp",
+                      "caption": "Colosseum"
+                    }
+                  ]
+                },
+                {
+                  "id": "it-rome-2025-01-m2",
+                  "title": "Trevi Fountain",
+                  "date": "2025-05-13",
+                  "story": "We returned after dinner to see the fountain lit up.",
+                  "images": [
+                    {
+                      "src": "it/rome/2025-01/02.webp",
+                      "caption": "Trevi Fountain"
+                    }
+                  ]
+                },
+                {
+                  "id": "it-rome-2025-01-m3",
+                  "title": "Spanish Steps",
+                  "date": "2025-05-14",
+                  "story": "We met at the fountain before climbing the steps.",
+                  "images": [
+                    {
+                      "src": "it/rome/2025-01/03.webp",
+                      "caption": "Spanish Steps"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "coverImage": "it/rome/2025-01/01.webp"
         }
       ]
     },
@@ -235,7 +402,44 @@
           "coordinates": {
             "lat": 6.927,
             "lng": 79.861
-          }
+          },
+          "region": "Western Province",
+          "description": "A coastal city of busy market streets and quiet courtyards.",
+          "visits": [
+            {
+              "id": "lk-colombo-2025-01",
+              "title": "Exploring Colombo",
+              "startDate": "2025-05-12",
+              "endDate": "2025-05-15",
+              "memories": [
+                {
+                  "id": "lk-colombo-2025-01-m1",
+                  "title": "Jami Ul-Alfar Mosque",
+                  "date": "2025-05-12",
+                  "story": "The red and white stripes appeared above the bustle of Pettah.",
+                  "images": [
+                    {
+                      "src": "lk/colombo/2025-01/01.webp",
+                      "caption": "Jami Ul-Alfar Mosque"
+                    }
+                  ]
+                },
+                {
+                  "id": "lk-colombo-2025-01-m2",
+                  "title": "Independence Square",
+                  "date": "2025-05-13",
+                  "story": "We stopped for a moment in the shade of the hall.",
+                  "images": [
+                    {
+                      "src": "lk/colombo/2025-01/02.webp",
+                      "caption": "Independence Square"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "coverImage": "lk/colombo/2025-01/01.webp"
         },
         {
           "id": "lk-kandy",
@@ -243,7 +447,76 @@
           "coordinates": {
             "lat": 7.29,
             "lng": 80.634
-          }
+          },
+          "region": "Central Province",
+          "description": "A lakeside city tucked into the green hills of Sri Lanka.",
+          "visits": [
+            {
+              "id": "lk-kandy-2025-01",
+              "title": "Exploring Kandy",
+              "startDate": "2025-08-12",
+              "endDate": "2025-08-15",
+              "memories": [
+                {
+                  "id": "lk-kandy-2025-01-m1",
+                  "title": "Royal Botanic Gardens",
+                  "date": "2025-08-12",
+                  "story": "We followed the shaded paths through Peradeniya without checking the time.",
+                  "images": [
+                    {
+                      "src": "lk/kandy/2025-01/01.webp",
+                      "caption": "Royal Botanic Gardens"
+                    }
+                  ]
+                },
+                {
+                  "id": "lk-kandy-2025-01-m2",
+                  "title": "Temple of the Tooth",
+                  "date": "2025-08-13",
+                  "story": "Our walk around the lake brought us to the temple gates.",
+                  "images": [
+                    {
+                      "src": "lk/kandy/2025-01/02.webp",
+                      "caption": "Temple of the Tooth"
+                    }
+                  ]
+                },
+                {
+                  "id": "lk-kandy-2025-01-m3",
+                  "title": "Esala Perahera",
+                  "date": "2025-08-14",
+                  "story": "We could hear the drums long before the procession reached us.",
+                  "images": [
+                    {
+                      "src": "lk/kandy/2025-01/03.webp",
+                      "caption": "Esala Perahera"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "lk-kandy-2023-01",
+              "title": "First impressions",
+              "startDate": "2023-08-12",
+              "endDate": "2023-08-15",
+              "memories": [
+                {
+                  "id": "lk-kandy-2023-01-m4",
+                  "title": "Open-air theatre",
+                  "date": "2023-08-12",
+                  "story": "We found a seat on the grassy steps at Peradeniya.",
+                  "images": [
+                    {
+                      "src": "lk/kandy/2023-01/04.webp",
+                      "caption": "Open-air theatre"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "coverImage": "lk/kandy/2025-01/01.webp"
         },
         {
           "id": "lk-galle",
@@ -306,7 +579,56 @@
           "coordinates": {
             "lat": 35.68,
             "lng": 139.69
-          }
+          },
+          "region": "Tokyo Metropolis",
+          "description": "From neon crossings to quiet palace grounds, every district has its own rhythm.",
+          "visits": [
+            {
+              "id": "jp-tokyo-2025-01",
+              "title": "Exploring Tokyo",
+              "startDate": "2025-05-12",
+              "endDate": "2025-05-15",
+              "memories": [
+                {
+                  "id": "jp-tokyo-2025-01-m1",
+                  "title": "Shibuya Crossing",
+                  "date": "2025-05-12",
+                  "story": "We watched the crowd cross in every direction before joining in.",
+                  "images": [
+                    {
+                      "src": "jp/tokyo/2025-01/01.webp",
+                      "caption": "Shibuya Crossing"
+                    }
+                  ]
+                },
+                {
+                  "id": "jp-tokyo-2025-01-m2",
+                  "title": "Tokyo Tower",
+                  "date": "2025-05-13",
+                  "story": "The tower kept coming into view between the buildings.",
+                  "images": [
+                    {
+                      "src": "jp/tokyo/2025-01/02.webp",
+                      "caption": "Tokyo Tower"
+                    }
+                  ]
+                },
+                {
+                  "id": "jp-tokyo-2025-01-m3",
+                  "title": "Imperial Palace",
+                  "date": "2025-05-14",
+                  "story": "We paused at the stone bridge beside the moat.",
+                  "images": [
+                    {
+                      "src": "jp/tokyo/2025-01/03.webp",
+                      "caption": "Imperial Palace"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "coverImage": "jp/tokyo/2025-01/01.webp"
         },
         {
           "id": "jp-kyoto",

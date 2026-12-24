@@ -65,6 +65,9 @@ Review the staged files before committing. Never stage personal data.
 
 ## Credits
 
+[Demo photograph credits and licenses](public/demo/credits.txt). The journal entries are fictional examples. Cover photos reuse existing memory images.
+
+
 [NASA Earth Observatory, Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/) supplies the July 2004 composite with topography and bathymetry, resized locally for public/earth.jpg. Credit to Reto Stöckli, NASA Earth Observatory.
 
 [World Atlas](https://github.com/topojson/world-atlas) supplies Natural Earth country geometry at 1:50m and 1:110m. [D3](https://d3js.org/) and [TopoJSON](https://github.com/topojson/topojson-client) handle geography and interaction. DM Sans and Fraunces are distributed through Fontsource. See licenses/ for third-party notices.

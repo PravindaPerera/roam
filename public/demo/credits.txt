@@ -1,0 +1,78 @@
+Roam demo photographs
+Each image is resized or converted to WebP and retains the linked license. Visit dates and stories are fictional.
+
+us/austin/2025-01/01.webp — Austin skyline — Mwyzykowski0821
+https://commons.wikimedia.org/wiki/File:Austin-skyline.jpg
+https://creativecommons.org/licenses/by-sa/4.0/deed.en
+
+us/austin/2025-01/02.webp — The Driskill — ajay_suresh
+https://commons.wikimedia.org/wiki/File:Driskill_Hotel_%2854986346667%29.jpg
+https://creativecommons.org/licenses/by/4.0/deed.en
+
+us/austin/2025-01/03.webp — Colorado River — Ryan Friesen
+https://commons.wikimedia.org/wiki/File:Downtown_Austin%2C_Texas_from_the_Colorado_River%2C_October_2022.jpg
+https://creativecommons.org/licenses/by-sa/4.0/deed.en
+
+us/austin/2023-01/04.webp — Laguna Gloria — Alexandra Velten
+https://commons.wikimedia.org/wiki/File:Laguna_Gloria.jpg
+https://creativecommons.org/licenses/by-sa/3.0/deed.en
+
+us/austin/2023-01/05.webp — Mount Bonnell — Spawnzilla
+https://commons.wikimedia.org/wiki/File:Covert_Park_at_Mount_Bonnell_20160905130602.jpg
+https://creativecommons.org/licenses/by-sa/4.0/deed.en
+
+us/new-york/2025-01/01.webp — Midtown Manhattan — Dllu
+https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_%28cropped%29.jpg
+https://creativecommons.org/licenses/by-sa/4.0/deed.en
+
+us/new-york/2025-01/02.webp — United Nations — Cancillería Ecuador
+https://commons.wikimedia.org/wiki/File:67%C2%BA_Per%C3%ADodo_de_Sesiones_de_la_Asamblea_General_de_Naciones_Unidas_%288020913157%29_%28cropped%29.jpg
+https://creativecommons.org/licenses/by-sa/2.0/deed.en
+
+it/rome/2025-01/01.webp — Colosseum — Anil Öztas
+https://commons.wikimedia.org/wiki/File:Rom_%28IT%29%2C_Kolosseum_--_2024_--_0610.jpg
+https://creativecommons.org/licenses/by/4.0/deed.en
+
+it/rome/2025-01/02.webp — Trevi Fountain — Thomas Wolf , www.foto-tw.de
+https://commons.wikimedia.org/wiki/File:Trevi-Brunnen_abends.jpg
+https://creativecommons.org/licenses/by-sa/3.0/de/
+
+it/rome/2025-01/03.webp — Spanish Steps — WikiRomaWiki
+https://commons.wikimedia.org/wiki/File:Barcaccia_e_scalinata.jpg
+https://creativecommons.org/licenses/by-sa/4.0/deed.en
+
+lk/colombo/2025-01/01.webp — Jami Ul-Alfar Mosque — Ketheeswaran sujiv
+https://commons.wikimedia.org/wiki/File:Jami_ul-Alfar_Mosque.jpg
+https://creativecommons.org/licenses/by-sa/4.0/deed.en
+
+lk/colombo/2025-01/02.webp — Independence Square — Charaka Ranasinghe
+https://commons.wikimedia.org/wiki/File:Independence_Commemoration_Hall.jpg
+https://creativecommons.org/licenses/by/2.0/deed.en
+
+lk/kandy/2025-01/01.webp — Royal Botanic Gardens — Bernard Gagnon
+https://commons.wikimedia.org/wiki/File:Botanical_Garden_of_Peradeniya_03.jpg
+https://creativecommons.org/licenses/by-sa/3.0/deed.en
+
+lk/kandy/2025-01/02.webp — Temple of the Tooth — මියුරු සංකල්ප
+https://commons.wikimedia.org/wiki/File:Front_view_of_Temple_of_the_Tooth%2C_Kandy.jpg
+https://creativecommons.org/licenses/by-sa/3.0/deed.en
+
+lk/kandy/2025-01/03.webp — Esala Perahera — Danuja Jayasuriya
+https://commons.wikimedia.org/wiki/File:Sri_lanka_kandy_esala_perahera.jpg
+https://creativecommons.org/licenses/by-sa/4.0/deed.en
+
+lk/kandy/2023-01/04.webp — Open-air theatre — CrazyJimboMan
+https://commons.wikimedia.org/wiki/File:Sarachchandra_Theatre.jpg
+https://creativecommons.org/licenses/by-sa/3.0/deed.en
+
+jp/tokyo/2025-01/01.webp — Shibuya Crossing — Benh LIEU SONG ( Flickr )
+https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg
+https://creativecommons.org/licenses/by-sa/2.0/deed.en
+
+jp/tokyo/2025-01/02.webp — Tokyo Tower — 東京太郎
+https://commons.wikimedia.org/wiki/File:TaroTokyo20110213-TokyoTower-01min.jpg
+https://creativecommons.org/licenses/by-sa/3.0/deed.en
+
+jp/tokyo/2025-01/03.webp — Imperial Palace — Kakidai
+https://commons.wikimedia.org/wiki/File:024_Seimon_Ishibashi_2.jpg
+https://creativecommons.org/licenses/by-sa/4.0/deed.en
