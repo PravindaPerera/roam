@@ -1,179 +1,348 @@
 {
+  "schemaVersion": 2,
   "mode": "demo",
-  "places": [
+  "countries": [
     {
-      "name": "Austin",
-      "lat": 30.267,
-      "lng": -97.743,
-      "country": "US"
+      "country": "US",
+      "locations": [
+        {
+          "id": "us-austin",
+          "name": "Austin",
+          "coordinates": {
+            "lat": 30.267,
+            "lng": -97.743
+          }
+        },
+        {
+          "id": "us-new-york",
+          "name": "New York",
+          "coordinates": {
+            "lat": 40.713,
+            "lng": -74.006
+          }
+        },
+        {
+          "id": "us-san-francisco",
+          "name": "San Francisco",
+          "coordinates": {
+            "lat": 37.775,
+            "lng": -122.419
+          }
+        }
+      ]
     },
     {
-      "name": "New York",
-      "lat": 40.713,
-      "lng": -74.006,
-      "country": "US"
+      "country": "CA",
+      "locations": [
+        {
+          "id": "ca-vancouver",
+          "name": "Vancouver",
+          "coordinates": {
+            "lat": 49.28,
+            "lng": -123.12
+          }
+        }
+      ]
     },
     {
-      "name": "San Francisco",
-      "lat": 37.775,
-      "lng": -122.419,
-      "country": "US"
+      "country": "MX",
+      "locations": [
+        {
+          "id": "mx-mexico-city",
+          "name": "Mexico City",
+          "coordinates": {
+            "lat": 19.43,
+            "lng": -99.13
+          }
+        }
+      ]
     },
     {
-      "name": "Vancouver",
-      "lat": 49.28,
-      "lng": -123.12,
-      "country": "CA"
+      "country": "PE",
+      "locations": [
+        {
+          "id": "pe-lima",
+          "name": "Lima",
+          "coordinates": {
+            "lat": -12.05,
+            "lng": -77.04
+          }
+        }
+      ]
     },
     {
-      "name": "Mexico City",
-      "lat": 19.43,
-      "lng": -99.13,
-      "country": "MX"
+      "country": "BR",
+      "locations": [
+        {
+          "id": "br-rio-de-janeiro",
+          "name": "Rio de Janeiro",
+          "coordinates": {
+            "lat": -22.91,
+            "lng": -43.17
+          }
+        }
+      ]
     },
     {
-      "name": "Lima",
-      "lat": -12.05,
-      "lng": -77.04,
-      "country": "PE"
+      "country": "AR",
+      "locations": [
+        {
+          "id": "ar-buenos-aires",
+          "name": "Buenos Aires",
+          "coordinates": {
+            "lat": -34.6,
+            "lng": -58.38
+          }
+        }
+      ]
     },
     {
-      "name": "Rio de Janeiro",
-      "lat": -22.91,
-      "lng": -43.17,
-      "country": "BR"
+      "country": "IS",
+      "locations": [
+        {
+          "id": "is-reykjavik",
+          "name": "Reykjavík",
+          "coordinates": {
+            "lat": 64.146,
+            "lng": -21.94
+          }
+        }
+      ]
     },
     {
-      "name": "Buenos Aires",
-      "lat": -34.6,
-      "lng": -58.38,
-      "country": "AR"
+      "country": "GB",
+      "locations": [
+        {
+          "id": "gb-london",
+          "name": "London",
+          "coordinates": {
+            "lat": 51.51,
+            "lng": -0.13
+          }
+        }
+      ]
     },
     {
-      "name": "Reykjavík",
-      "lat": 64.146,
-      "lng": -21.94,
-      "country": "IS"
+      "country": "FR",
+      "locations": [
+        {
+          "id": "fr-paris",
+          "name": "Paris",
+          "coordinates": {
+            "lat": 48.857,
+            "lng": 2.352
+          }
+        }
+      ]
     },
     {
-      "name": "London",
-      "lat": 51.51,
-      "lng": -0.13,
-      "country": "GB"
+      "country": "NL",
+      "locations": [
+        {
+          "id": "nl-amsterdam",
+          "name": "Amsterdam",
+          "coordinates": {
+            "lat": 52.37,
+            "lng": 4.9
+          }
+        }
+      ]
     },
     {
-      "name": "Paris",
-      "lat": 48.857,
-      "lng": 2.352,
-      "country": "FR"
+      "country": "IT",
+      "locations": [
+        {
+          "id": "it-rome",
+          "name": "Rome",
+          "coordinates": {
+            "lat": 41.9,
+            "lng": 12.49
+          }
+        }
+      ]
     },
     {
-      "name": "Amsterdam",
-      "lat": 52.37,
-      "lng": 4.9,
-      "country": "NL"
+      "country": "MA",
+      "locations": [
+        {
+          "id": "ma-marrakesh",
+          "name": "Marrakesh",
+          "coordinates": {
+            "lat": 31.63,
+            "lng": -7.99
+          }
+        }
+      ]
     },
     {
-      "name": "Rome",
-      "lat": 41.9,
-      "lng": 12.49,
-      "country": "IT"
+      "country": "ZA",
+      "locations": [
+        {
+          "id": "za-cape-town",
+          "name": "Cape Town",
+          "coordinates": {
+            "lat": -33.92,
+            "lng": 18.42
+          }
+        }
+      ]
     },
     {
-      "name": "Marrakesh",
-      "lat": 31.63,
-      "lng": -7.99,
-      "country": "MA"
+      "country": "KE",
+      "locations": [
+        {
+          "id": "ke-nairobi",
+          "name": "Nairobi",
+          "coordinates": {
+            "lat": -1.29,
+            "lng": 36.82
+          }
+        }
+      ]
     },
     {
-      "name": "Cape Town",
-      "lat": -33.92,
-      "lng": 18.42,
-      "country": "ZA"
+      "country": "TR",
+      "locations": [
+        {
+          "id": "tr-istanbul",
+          "name": "Istanbul",
+          "coordinates": {
+            "lat": 41.01,
+            "lng": 28.98
+          }
+        }
+      ]
     },
     {
-      "name": "Nairobi",
-      "lat": -1.29,
-      "lng": 36.82,
-      "country": "KE"
+      "country": "AE",
+      "locations": [
+        {
+          "id": "ae-dubai",
+          "name": "Dubai",
+          "coordinates": {
+            "lat": 25.2,
+            "lng": 55.27
+          }
+        }
+      ]
     },
     {
-      "name": "Istanbul",
-      "lat": 41.01,
-      "lng": 28.98,
-      "country": "TR"
+      "country": "LK",
+      "locations": [
+        {
+          "id": "lk-colombo",
+          "name": "Colombo",
+          "coordinates": {
+            "lat": 6.927,
+            "lng": 79.861
+          }
+        },
+        {
+          "id": "lk-kandy",
+          "name": "Kandy",
+          "coordinates": {
+            "lat": 7.29,
+            "lng": 80.634
+          }
+        },
+        {
+          "id": "lk-galle",
+          "name": "Galle",
+          "coordinates": {
+            "lat": 6.032,
+            "lng": 80.217
+          }
+        },
+        {
+          "id": "lk-ella",
+          "name": "Ella",
+          "coordinates": {
+            "lat": 6.867,
+            "lng": 81.046
+          }
+        },
+        {
+          "id": "lk-sigiriya",
+          "name": "Sigiriya",
+          "coordinates": {
+            "lat": 7.957,
+            "lng": 80.76
+          }
+        }
+      ]
     },
     {
-      "name": "Dubai",
-      "lat": 25.2,
-      "lng": 55.27,
-      "country": "AE"
+      "country": "TH",
+      "locations": [
+        {
+          "id": "th-bangkok",
+          "name": "Bangkok",
+          "coordinates": {
+            "lat": 13.76,
+            "lng": 100.5
+          }
+        }
+      ]
     },
     {
-      "name": "Colombo",
-      "lat": 6.927,
-      "lng": 79.861,
-      "country": "LK"
+      "country": "SG",
+      "locations": [
+        {
+          "id": "sg-singapore",
+          "name": "Singapore",
+          "coordinates": {
+            "lat": 1.35,
+            "lng": 103.82
+          }
+        }
+      ]
     },
     {
-      "name": "Kandy",
-      "lat": 7.29,
-      "lng": 80.634,
-      "country": "LK"
+      "country": "JP",
+      "locations": [
+        {
+          "id": "jp-tokyo",
+          "name": "Tokyo",
+          "coordinates": {
+            "lat": 35.68,
+            "lng": 139.69
+          }
+        },
+        {
+          "id": "jp-kyoto",
+          "name": "Kyoto",
+          "coordinates": {
+            "lat": 35.01,
+            "lng": 135.77
+          }
+        }
+      ]
     },
     {
-      "name": "Galle",
-      "lat": 6.032,
-      "lng": 80.217,
-      "country": "LK"
+      "country": "AU",
+      "locations": [
+        {
+          "id": "au-sydney",
+          "name": "Sydney",
+          "coordinates": {
+            "lat": -33.87,
+            "lng": 151.21
+          }
+        }
+      ]
     },
     {
-      "name": "Ella",
-      "lat": 6.867,
-      "lng": 81.046,
-      "country": "LK"
-    },
-    {
-      "name": "Sigiriya",
-      "lat": 7.957,
-      "lng": 80.76,
-      "country": "LK"
-    },
-    {
-      "name": "Bangkok",
-      "lat": 13.76,
-      "lng": 100.5,
-      "country": "TH"
-    },
-    {
-      "name": "Singapore",
-      "lat": 1.35,
-      "lng": 103.82,
-      "country": "SG"
-    },
-    {
-      "name": "Tokyo",
-      "lat": 35.68,
-      "lng": 139.69,
-      "country": "JP"
-    },
-    {
-      "name": "Kyoto",
-      "lat": 35.01,
-      "lng": 135.77,
-      "country": "JP"
-    },
-    {
-      "name": "Sydney",
-      "lat": -33.87,
-      "lng": 151.21,
-      "country": "AU"
-    },
-    {
-      "name": "Auckland",
-      "lat": -36.85,
-      "lng": 174.76,
-      "country": "NZ"
+      "country": "NZ",
+      "locations": [
+        {
+          "id": "nz-auckland",
+          "name": "Auckland",
+          "coordinates": {
+            "lat": -36.85,
+            "lng": 174.76
+          }
+        }
+      ]
     }
   ]
 }

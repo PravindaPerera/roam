@@ -1,3 +1,4 @@
+import { travelIndex } from "./travel";
 import {
   geoOrthographic,
   geoPath,
@@ -53,7 +54,8 @@ async function start() {
   const features = feature(atlas, atlas.objects.countries).features;
   const coarse = feature(simple, simple.objects.countries);
   const borders = mesh(atlas, atlas.objects.countries);
-  const points = destinations(data.places, features);
+  const index = travelIndex(data);
+  const points = destinations(index.places, features);
   const projection = geoOrthographic().clipAngle(90).precision(0.55);
   const path = geoPath(projection, ctx);
   const countries = features

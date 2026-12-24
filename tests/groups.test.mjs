@@ -4,7 +4,19 @@ import { readFileSync } from "node:fs";
 import { groups } from "../src/groups.mjs";
 import { geoOrthographic } from "d3-geo";
 import { visible, flight } from "../src/projection.mjs";
-const { places } = JSON.parse(readFileSync("public/places.json", "utf8"));
+import { travelIndex } from "../src/travel.ts";
+const { places, cities } = travelIndex(JSON.parse(readFileSync("public/places.json", "utf8")));
+test("one marker per demo city, with separate journal data", () => {
+  assert.equal(places.length, 29);
+  assert.equal(new Set(places.map(p => p.country)).size, 22);
+  assert.equal(cities.get("us-austin").coordinates.lat, 30.267);
+  assert.ok(places.every(p => cities.has(p.id) && !("visits" in p)));
+});
+test("legacy flat places retain optional country support", () => {
+  const old = { name: "City", lat: 1, lng: 2 };
+  const index = travelIndex({ places: [old] });
+  assert.equal(index.cities.get(index.places[0].id).name, old.name);
+});
 const center = [80, 7];
 const front = places.filter((p) => visible(center, [p.lng, p.lat]));
 const at = (radius) => {

@@ -2,12 +2,7 @@ import { geoContains } from "d3-geo";
 import type { Feature, Geometry } from "geojson";
 
 
-export type Place = {
-  name: string;
-  lat: number;
-  lng: number;
-  country?: string;
-};
+import type { Place } from "./travel";
 export type Point = Place & { country: string };
 declare const __REGIONS__: Record<
   string,
