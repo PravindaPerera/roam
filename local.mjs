@@ -1,3 +1,4 @@
+import { validate } from "./scripts/validate.mjs";
 import { preview } from "vite";
 import { readFile, realpath } from "node:fs/promises";
 import { join, isAbsolute, sep } from "node:path";
@@ -11,7 +12,9 @@ const root = await realpath(".");
 const file = await realpath(join(dir, "places.json"));
 if (file.startsWith(root + sep))
   throw Error("Keep your personal places.json outside the repository.");
-const { places } = JSON.parse(await readFile(file, "utf8"));
+const input = JSON.parse(await readFile(file, "utf8"));
+const journal = input.schemaVersion !== undefined ? validate(input) : null;
+const places = journal ? [] : input.places;
 if (!Array.isArray(places)) throw Error("Expected a places array.");
 const safe = places.map(({ name, lat, lng, country }, i) => {
   if (
@@ -56,7 +59,13 @@ const server = await preview({
           );
           if (req.url !== "/places.json") return next();
           res.setHeader("Content-Type", "application/json");
-          res.end(JSON.stringify({ mode: "local", places: safe }));
+          res.end(
+            JSON.stringify(
+              journal
+                ? { ...journal, mode: "local" }
+                : { mode: "local", places: safe },
+            ),
+          );
         });
       },
     },

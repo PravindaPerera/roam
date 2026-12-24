@@ -6,12 +6,17 @@
     "test": "node --test tests/*.test.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "local": "npm run build && node --env-file-if-exists=.env.local local.mjs"
+    "local": "npm run build && node --env-file-if-exists=.env.local local.mjs",
+    "validate:data": "node scripts/validate.mjs",
+    "prebuild": "npm run validate:data",
+    "predev": "npm run validate:data"
   },
   "type": "module",
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/fraunces": "^5.3.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "d3-geo": "^3.1.2",
     "d3-selection": "^3.0.1",
     "d3-zoom": "^3.0.1",
