@@ -1,7 +1,6 @@
 import { geoContains } from "d3-geo";
 import type { Feature, Geometry } from "geojson";
 
-
 import type { Place } from "./travel";
 export type Point = Place & { country: string };
 declare const __REGIONS__: Record<
@@ -37,6 +36,13 @@ export function destinations(places: Place[], features: Feature<Geometry>[]) {
   return [...unique.values()];
 }
 
+export function countryInfo(code: string) {
+  const region = __REGIONS__[code];
+  return {
+    name: region?.name ?? "Unassigned",
+    flag: flags["/node_modules/world-countries/data/" + region?.flag + ".svg"],
+  };
+}
 export function sidebar(
   points: Point[],
   focus: (places: Point[], region?: string) => void,
@@ -77,7 +83,11 @@ export function sidebar(
     el("collapse").focus();
   };
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !document.body.classList.contains("closed"))
+    if (
+      e.key === "Escape" &&
+      !e.defaultPrevented &&
+      !document.body.classList.contains("closed")
+    )
       el("collapse").click();
   });
   let active: HTMLButtonElement | undefined;
@@ -109,8 +119,7 @@ export function sidebar(
       children.className = "children";
       const icon = document.createElement("img");
       icon.alt = "";
-      const url =
-        flags["/node_modules/world-countries/data/" + region?.flag + ".svg"];
+      const url = countryInfo(code).flag;
       if (url) icon.src = url;
       else icon.hidden = true;
       const count = document.createElement("small");
@@ -134,7 +143,11 @@ export function sidebar(
       list.append(row, children);
       for (const point of matches) {
         const child = document.createElement("button");
-        child.textContent = point.name;
+        child.dataset.city = point.id;
+        child.textContent =
+          places.filter((p) => p.name === point.name).length > 1
+            ? point.name + " · " + point.id
+            : point.name;
         child.onclick = () => {
           activate(child);
           focus([point]);
@@ -148,5 +161,20 @@ export function sidebar(
   }
   query.oninput = render;
   render();
-  return () => active?.removeAttribute("aria-current");
+  return {
+    clear: () => active?.removeAttribute("aria-current"),
+    highlight: (id: string) => {
+      const child = Array.from(
+        list.querySelectorAll<HTMLButtonElement>("[data-city]"),
+      ).find((c) => c.dataset.city === id);
+      active?.removeAttribute("aria-current");
+      if (!child) return;
+      if (child.parentElement?.hidden)
+        child.parentElement.previousElementSibling
+          ?.querySelector<HTMLButtonElement>(".toggle")
+          ?.click();
+      activate(child);
+      child.scrollIntoView({ block: "nearest" });
+    },
+  };
 }

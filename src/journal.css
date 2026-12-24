@@ -1,0 +1,182 @@
+#journal {
+  position: relative;
+  width: clamp(340px, 26vw, 380px);
+  background: linear-gradient(#102849, #07172e);
+  border-left: 1px solid #304665;
+  box-shadow: -8px 0 28px #0003;
+  overflow: hidden;
+}
+#journal-content {
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #345171 transparent;
+  overflow-wrap: anywhere;
+}
+#dismiss {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  top: 12px;
+  font: 24px/1 sans-serif;
+  color: white;
+  background: #05132cc9;
+  border: 1px solid #ffffff50;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+#dismiss:hover {
+  background: #27517a;
+}
+#journal .cover {
+  position: relative;
+  display: flex;
+  align-items: end;
+  min-height: clamp(170px, 27vh, 255px);
+  background: radial-gradient(ellipse at 75% 5%, #27589b, #0b1935 80%);
+  isolation: isolate;
+}
+.cover > img,
+.cover:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.cover:before {
+  content: "";
+  background: linear-gradient(transparent 24%, #06183259 48%, #091e3bfa);
+  z-index: -1;
+}
+.cover > div {
+  padding: 55px 20px 16px;
+}
+.cover h3 {
+  font:
+    600 34px/1.1 Fraunces,
+    serif;
+  letter-spacing: -1px;
+  margin: 0 0 8px;
+  text-shadow: 0 1px 6px #0006;
+}
+.cover p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cover p img {
+  width: 23px;
+  border-radius: 3px;
+}
+.story {
+  padding: 0 20px 25px;
+  line-height: 1.55;
+  color: #c6d6ee;
+}
+.story p {
+  margin: 4px 0 14px;
+}
+.summary {
+  display: flex;
+  gap: 8px;
+  justify-content: space-around;
+  padding: 13px 0;
+  border-block: 1px solid #ffffff20;
+  color: #ffdb91;
+  font-size: 13px;
+}
+.film {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  gap: 6px;
+  margin-top: 18px;
+}
+.film img {
+  width: 100%;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.story h2 {
+  margin: 22px 0 12px;
+}
+.story article {
+  border-top: 1px solid #ffffff20;
+  padding: 14px 0;
+}
+.story small {
+  color: #ffda91;
+}
+.story h4 {
+  margin: 3px 0 12px;
+  font:
+    600 21px Fraunces,
+    serif;
+  color: #fff;
+}
+.memory {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.memory img {
+  width: 64px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.memory b {
+  color: white;
+  font-size: 14px;
+}
+.memory p {
+  margin: 3px 0;
+}
+.story a {
+  color: #a9c9ee;
+  font-size: 12px;
+}
+@media (max-width: 1000px) {
+  main {
+    flex-wrap: wrap;
+  }
+  #journal {
+    width: 100%;
+    height: 48dvh;
+    border-top: 1px solid #48668c;
+  }
+  main:has(#journal:not([hidden])) #viewport,
+  main:has(#journal:not([hidden])) aside {
+    height: 52dvh;
+  }
+  #journal .cover {
+    min-height: 150px;
+  }
+}
+@media (max-width: 720px) {
+  main:has(#journal:not([hidden])) aside {
+    height: 100dvh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #journal:not([hidden]) {
+    animation: reveal 0.28s ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateX(26px);
+    }
+  }
+}
+/* Keep a nonzero basis so the full-width sheet starts its own flex line. */
+@media (max-width: 1000px) {
+  #viewport {
+    flex-basis: 1px;
+  }
+}

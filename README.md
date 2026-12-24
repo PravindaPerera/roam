@@ -6,6 +6,14 @@ Open the sidebar to browse countries by location count or search by name. Select
 
 ![Demo map](preview.png)
 
+## City journals
+
+Choose a city from the list or a red pin to open its journal. Close it with × or Escape. On smaller screens the journal sits below the map. The photos are previews in this version.
+
+The demo uses schema version 2. Group cities in countries[].locations[] and put attractions inside visits[].memories[]. Each city has a stable id, a name and coordinates. Visits and memories are optional. A coverImage can reuse an image src. Both are relative to public/demo/images in demo mode. Run npm run validate:data after editing the data and npm test to check the bundled photos.
+
+**Next planned work** — 05, full-screen memory gallery, then 06, end-to-end tests, architecture records and onboarding. Revisit other feature requests after those two steps.
+
 ## Run the demo
 
 Use Node.js 24 LTS and npm. In this directory run
@@ -19,7 +27,7 @@ Open the local URL printed by Vite. The demo reads public/places.json. Only put 
 
 ## Use private places on your computer
 
-1. Create a folder outside your repository, for example ~/RoamPrivate. Keep your photos in a photos subfolder there. This first release displays names and coordinates only.
+1. Create a folder outside your repository, for example ~/RoamPrivate. Private photos are not served yet.
 2. Save a places.json file in that folder. Use an optional two-letter ISO country code and decimal degrees with negative values for south and west.
 
 ```json
@@ -37,11 +45,11 @@ Open the local URL printed by Vite. The demo reads public/places.json. Only put 
 ROAM_DATA_DIR="$HOME/RoamPrivate" npm run local
 ```
 
-Alternatively, copy .env.example to .env.local, set ROAM_DATA_DIR to the full absolute path and run npm run local. Restart after changing the data. Open http://127.0.0.1:4174 and check for “personal places” in the header.
+Alternatively, copy .env.example to .env.local, set ROAM_DATA_DIR to the full absolute path and run npm run local. Restart after changing the data. Open http://127.0.0.1:4174.
 
-The local command builds the public demo first. A loopback-only preview server then substitutes only the name, optional country code and coordinates in memory for the places.json response. The server never copies your personal file into dist or exposes the photo directory. The local server has no login. Other users or processes on your computer could access it while running. Use a trusted computer, avoid forwarding the port and stop it with Control+C. Keep private data out of public, src, screenshots and Git history. Never use a public client variable for a personal path.
+The local command builds the public demo first. A loopback-only preview server substitutes the local places.json response in memory. Legacy files supply just names, country codes and coordinates. Version 2 files can also include private journal text. The server never copies your personal file into dist or exposes the photo directory. The local server has no login. Other users or processes on your computer could access it while running. Use a trusted computer, avoid forwarding the port and stop it with Control+C. Keep private data out of public, src, screenshots and Git history. Never use a public client variable for a personal path.
 
-If a country code is missing, Roam checks the coordinates against its local boundaries. Coastal or unrecognized locations may appear under Unassigned. Provide a country code to correct this. Repeated entries with the same country, normalized name and exact coordinates count once.
+For legacy files, if a country code is missing, Roam checks the coordinates against its local boundaries. Coastal or unrecognized locations may appear under Unassigned. Provide a country code to correct this. Repeated entries with the same country, normalized name and exact coordinates count once.
 
 ## Development
 

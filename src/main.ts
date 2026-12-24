@@ -11,6 +11,7 @@ import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import atlasURL from "world-atlas/countries-50m.json?url";
 import simpleURL from "world-atlas/countries-110m.json?url";
+import { journal } from "./journal";
 import { sidebar, destinations, type Point } from "./sidebar";
 import { groups } from "./groups.mjs";
 import { flight, visible } from "./projection.mjs";
@@ -141,6 +142,8 @@ async function start() {
     const nodes = groups(shown.filter((s) => s !== marked));
     if (marked) nodes.push({ x: marked.x, y: marked.y, names: [marked.name] });
     const blocks = nodes.map(({ x, y }) => [x - 22, y - 40, x + 22, y + 6]);
+    if (marked)
+      blocks.push([marked.x - 75, marked.y - 90, marked.x + 75, marked.y]);
     function label(name: string, x: number, y: number, place = false) {
       ctx.font = place ? '500 13px "DM Sans"' : '500 12px "DM Sans"';
       const half = ctx.measureText(name).width / 2 + 6;
@@ -251,6 +254,8 @@ async function start() {
   function focus(list: Point[], id?: string) {
     selected = id === undefined ? list[0] : undefined;
     if (selected) {
+      navigation.highlight(selected.id);
+      panel.show(index.cities.get(selected.id)!, selected.country);
       // Keep regional context unless nearby pins need room to separate.
       const destination = coords(selected);
       let zoom = 14;
@@ -263,6 +268,7 @@ async function start() {
       go(destination, Math.min(zoom, 32));
       return;
     }
+    panel.hide();
     const country = countries.find((c) => c.id === id);
     const target = country?.center ?? coords(list[0]);
     const corners: Coord[] = country ? country.bounds : [];
@@ -272,7 +278,12 @@ async function start() {
     );
     go(target, 0.86 / Math.sin(Math.min(angle, Math.PI / 2)));
   }
-  const clear = sidebar(points, focus);
+  const navigation = sidebar(points, focus);
+  const panel = journal(data.mode === "demo", () => {
+    selected = undefined;
+    navigation.clear();
+    draw();
+  });
   function resize() {
     w = viewport.clientWidth;
     h = viewport.clientHeight;
@@ -355,7 +366,8 @@ async function start() {
   el("minus").onclick = () => go(center, k / 1.65);
   el("reset").onclick = () => {
     selected = undefined;
-    clear();
+    navigation.clear();
+    panel.hide();
     go(home, 1);
   };
   resize();
